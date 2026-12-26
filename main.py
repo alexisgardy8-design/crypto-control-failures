@@ -2,7 +2,9 @@
 
 import sys
 
-from src import clean, human_files
+import pandas as pd
+
+from src import annotate, clean, human_files
 from src.classify import classify, load_mapping, rule_counts
 from src.load import SourceError, load_raw, load_settings, resolve
 
@@ -47,10 +49,34 @@ def apply_rules(settings, incidents):
     return classified
 
 
+def prepare_annotation(settings, incidents):
+    """Freeze the sample and create the two blank files. Return True once both are complete."""
+    frame_path = resolve(settings, "sample_frame")
+    seed = settings["seed"]
+    if not frame_path.exists():
+        options = settings["annotation"]
+        annotate.draw_sample(
+            incidents, settings["thresholds"]["large_loss_usd"], options["sample_size"],
+            options["min_per_stratum"], seed,
+        ).to_csv(frame_path, index=False, lineterminator="\n")
+    sample = pd.read_csv(frame_path)
+
+    complete = True
+    for number in (1, 2):
+        path = resolve(settings, f"annotator_{number}")
+        human_files.write_once(path, annotate.blind_file(incidents, sample, seed + number))
+        done, total = annotate.progress(path)
+        print(f"Annotator {number}: {done} of {total} incidents annotated.")
+        complete = complete and done == total
+    return complete
+
+
 def main():
     settings = load_settings()
     incidents = prepare(settings)
-    apply_rules(settings, incidents)
+    incidents = apply_rules(settings, incidents)
+    if not prepare_annotation(settings, incidents):
+        print("Stopped: both annotation files must be complete. See docs/annotation_guide.md.")
 
 
 if __name__ == "__main__":
