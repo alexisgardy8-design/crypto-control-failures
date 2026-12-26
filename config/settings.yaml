@@ -10,6 +10,7 @@ paths:
   manual_checks: docs/manual_checks.csv
   duplicate_candidates: docs/duplicate_candidates.csv
   results: paper/generated
+  figures: paper/figures
 
 source:
   # The pipeline stops if the file does not match this fingerprint.
@@ -44,3 +45,37 @@ supplementary_incidents:
     weakness: organisational
     source: https://www.aljazeera.com/economy/2026/10/30/binance-says-2-54bn-in-crypto-funds-frozen-amid-potential-security-issue
     note: Amount reported by Binance. Root cause not confirmed when this file was written.
+
+# The two largest losses, read from press reports instead of the source label.
+# Added after the main results were known: see docs/deviations.md.
+case_relabels:
+  - name: LuBian
+    reading: read as a code failure
+    category: code_change_management
+    weakness: technical
+    source: https://theblock.co/news/regulation/2025-08-02-bitcoin-now-worth-14-5-billion-quietly-stolen-from-chinese-mining-pool-in-2020-arkham-365336
+  - name: Bybit
+    reading: read as a supplier failure
+    category: third_party_bridge
+    weakness: organisational
+    source: https://www.techtarget.com/searchsecurity/news/366619872/FBI-Lazarus-Group-behind-15-billion-ByBit-heist
+
+paper:
+  date: 26 December 2026
+
+# Figures quoted from other work, with where they were read.
+cited_figures:
+  BinanceLoss: {value: 6.3~billion, source: "Al Jazeera, 30 October 2026"}
+  BinanceDate: {value: 29 October 2026, source: "Al Jazeera, 30 October 2026"}
+  MooreExchanges: {value: 80, source: "Moore, Christin and Szurdi 2018, abstract"}
+  MooreBreaches: {value: 25, source: "Moore, Christin and Szurdi 2018, abstract"}
+  OosthoekBreaches: {value: 36, source: "Oosthoek and Doerr 2020, abstract"}
+  CharoenwongThefts: {value: 30, source: "Charoenwong and Bernardi 2021, abstract"}
+  CharoenwongBreaches: {value: 20, source: "Charoenwong and Bernardi 2021, abstract"}
+  CharoenwongErrors: {value: 5, source: "Charoenwong and Bernardi 2021, abstract"}
+  OlusholaIncidents: {value: 220, source: "Olushola and Meenakshi 2025, abstract"}
+  OlusholaKeys: {value: 78, source: "Olushola and Meenakshi 2025, abstract"}
+  BundiEvents: {value: "1,075", source: "Bundi 2026, abstract"}
+  BundiLoss: {value: 9.45~billion, source: "Bundi 2026, abstract"}
+  BundiSources: {value: seven, source: "Bundi 2026, section 3"}
+  OrxEvents: {value: "700,000", source: "Aldasoro et al. 2020, BIS working paper 840"}

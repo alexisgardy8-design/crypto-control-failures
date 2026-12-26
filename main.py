@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from src import analyse, clean, human_files
+from src import analyse, clean, export, figures, human_files
 from src.classify import classify, load_mapping, rule_counts
 from src.load import SourceError, load_raw, load_settings, resolve
 
@@ -81,8 +81,36 @@ def analyse_losses(settings, incidents):
     save("regression", table)
     save("regression_fit", pd.DataFrame([fit]))
     save("by_year", analyse.by_year(incidents))
-    save("robustness", analyse.robustness(incidents, settings["supplementary_incidents"], large))
+    save("robustness", analyse.robustness(incidents, settings["supplementary_incidents"], large,
+                                          settings["case_relabels"]))
     print(f"Analysis: tables written to {settings['paths']['results']}.")
+
+
+def write_paper_inputs(settings, incidents):
+    """Numbers, tables and figures used by paper/main.tex."""
+    folder, drawings = resolve(settings, "results"), resolve(settings, "figures")
+    drawings.mkdir(parents=True, exist_ok=True)
+    mapping = load_mapping(resolve(settings, "control_mapping"))
+    results = {p.stem: pd.read_csv(p) for p in folder.glob("*.csv")}
+    duplicates = human_files.read(resolve(settings, "duplicate_candidates")).replace("", np.nan)
+    values = export.numbers(results, settings, duplicates)
+    export.write_numbers(values, folder / "numbers.tex")
+    paper = folder.parent
+    form = export.ssrn_form(values, (paper / "abstract.tex").read_text(encoding="utf-8"),
+                            (paper / "main.tex").read_text(encoding="utf-8"))
+    (paper / "ssrn_submission.md").write_text(form, encoding="utf-8", newline="\n")
+    for name, text in export.tables(results, mapping).items():
+        (folder / f"table_{name}.tex").write_text(text, encoding="utf-8", newline="\n")
+
+    labels = {k: v["label"] for k, v in mapping["categories"].items()}
+    known = incidents[incidents["amount"].notna()]
+    figures.shares(results["by_category"], labels, drawings / "shares.pdf")
+    figures.medians(results["by_category"], labels, drawings / "medians.pdf")
+    figures.lorenz(known["amount"], known.loc[known["name"] != "LuBian", "amount"], drawings / "lorenz.pdf")
+    figures.tail(known, results["tail"], drawings / "tail.pdf")
+    figures.forest(results["robustness"], drawings / "robustness.pdf")
+    figures.years(incidents, drawings / "years.pdf")
+    print("Paper: numbers, tables and figures written.")
 
 
 def main():
@@ -90,6 +118,7 @@ def main():
     incidents = prepare(settings)
     incidents = apply_rules(settings, incidents)
     analyse_losses(settings, incidents)
+    write_paper_inputs(settings, incidents)
 
 
 if __name__ == "__main__":

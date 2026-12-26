@@ -230,8 +230,19 @@ def relabel(df, rule_ids):
     return out
 
 
-def scenarios(df, supplementary):
-    """Versions of the data decided in docs/hypotheses.md."""
+def relabel_cases(df, cases):
+    """Change the label of single incidents, found by their name in the source."""
+    out = df.copy()
+    for case in cases:
+        row = out["name"] == case["name"]
+        if row.sum() != 1:
+            raise ValueError(f"{case['name']}: {row.sum()} incidents found, 1 expected.")
+        out.loc[row, ["rule_category", "rule_weakness"]] = [case["category"], case["weakness"]]
+    return out
+
+
+def scenarios(df, supplementary, cases=()):
+    """Versions of the data decided in docs/hypotheses.md or docs/deviations.md."""
     extra = pd.DataFrame([{
         "incident_id": "SUPPLEMENTARY-" + s["name"], "name": s["name"], "amount": float(s["amount"]),
         "net_amount": float(s["amount"]), "target_type": s["target_type"], "custodial": True,
@@ -239,6 +250,9 @@ def scenarios(df, supplementary):
         "rule_category": s["category"], "rule_alternative": s["category"], "rule_weakness": s["weakness"],
     } for s in supplementary])
     with_alternative = df.loc[df["rule_alternative"] != df["rule_category"], "rule_id"].unique()
+    single = {f"{c['name']} {c['reading']}": relabel_cases(df, [c]) for c in cases}
+    if len(cases) > 1:
+        single["Both cases relabelled"] = relabel_cases(df, cases)
     return {
         "Main result": df,
         "Without LuBian": df[df["name"] != "LuBian"],
@@ -246,6 +260,7 @@ def scenarios(df, supplementary):
         "Improper Access Control read the other way": relabel(df, ["R09", "R10"]),
         "Unknown technique read as code": relabel(df, ["R01"]),
         "Every alternative label": relabel(df, with_alternative),
+        **single,
         "Without low-confidence rules": df[df["rule_confidence"] != "low"],
         "With Binance (October 2026)": pd.concat([df, extra], ignore_index=True),
         "Custodial platforms only": df[df["custodial"]],
@@ -253,15 +268,16 @@ def scenarios(df, supplementary):
     }
 
 
-def robustness(df, supplementary, threshold):
+def robustness(df, supplementary, threshold, cases=()):
     rows = []
-    for name, data in scenarios(df, supplementary).items():
+    for name, data in scenarios(df, supplementary, cases).items():
         known = data[data["amount"].notna()]
         totals = known.groupby("rule_category")["amount"].sum()
         medians = known[known["rule_category"] != "unknown"].groupby("rule_category")["amount"].median()
         rows.append({"scenario": name, "top_total_category": totals.idxmax(),
                      "top_total_share": totals.max() / totals.sum(),
                      "access_total_share": totals.get("access_key_management", 0) / totals.sum(),
+                     "code_total_share": totals.get("code_change_management", 0) / totals.sum(),
                      "top_median_category": medians.idxmax(), **large_loss_odds(data, threshold)})
     net = df[df["net_amount"].notna()]
     totals = net.groupby("rule_category")["net_amount"].sum()
@@ -269,5 +285,6 @@ def robustness(df, supplementary, threshold):
     rows.append({"scenario": "Net of returned funds", "top_total_category": totals.idxmax(),
                  "top_total_share": totals.max() / totals.sum(),
                  "access_total_share": totals["access_key_management"] / totals.sum(),
+                 "code_total_share": totals["code_change_management"] / totals.sum(),
                  "top_median_category": medians.idxmax(), **large_loss_odds(df, threshold, "net_amount")})
     return pd.DataFrame(rows)

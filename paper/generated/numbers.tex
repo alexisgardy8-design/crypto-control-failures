@@ -1,0 +1,195 @@
+% Written by src/export.py. Do not edit.
+\newcommand{\Incidents}{1,301}
+\newcommand{\IncidentsKnown}{1,249}
+\newcommand{\IncidentsMissing}{52}
+\newcommand{\FirstDate}{19 June 2011}
+\newcommand{\LastDate}{10 October 2026}
+\newcommand{\FirstYear}{2011}
+\newcommand{\LastYear}{2026}
+\newcommand{\TotalLoss}{21.1~billion}
+\newcommand{\NetLoss}{18.7~billion}
+\newcommand{\ReturnedCount}{27}
+\newcommand{\MultiChain}{138}
+\newcommand{\BridgeCount}{97}
+\newcommand{\DuplicatePairs}{32}
+\newcommand{\DuplicateShare}{0.3\%}
+\newcommand{\AccessCount}{287}
+\newcommand{\AccessIncidents}{22\%}
+\newcommand{\AccessLoss}{62\%}
+\newcommand{\AccessLossInterval}{45\% to 75\%}
+\newcommand{\AccessMedian}{4.4}
+\newcommand{\CodeCount}{644}
+\newcommand{\CodeIncidents}{50\%}
+\newcommand{\CodeLoss}{22\%}
+\newcommand{\CodeLossInterval}{14\% to 35\%}
+\newcommand{\CodeMedian}{0.5}
+\newcommand{\ThirdCount}{83}
+\newcommand{\ThirdIncidents}{6\%}
+\newcommand{\ThirdLoss}{9\%}
+\newcommand{\ThirdLossInterval}{3\% to 17\%}
+\newcommand{\ThirdMedian}{1.5}
+\newcommand{\DataCount}{171}
+\newcommand{\DataIncidents}{13\%}
+\newcommand{\DataLoss}{4\%}
+\newcommand{\DataLossInterval}{2\% to 8\%}
+\newcommand{\DataMedian}{0.9}
+\newcommand{\FraudCount}{42}
+\newcommand{\FraudIncidents}{3\%}
+\newcommand{\FraudLoss}{1\%}
+\newcommand{\FraudLossInterval}{1\% to 3\%}
+\newcommand{\FraudMedian}{2.1}
+\newcommand{\GovCount}{20}
+\newcommand{\GovIncidents}{2\%}
+\newcommand{\GovLoss}{1\%}
+\newcommand{\GovLossInterval}{0\% to 4\%}
+\newcommand{\GovMedian}{2.2}
+\newcommand{\UnknownCount}{54}
+\newcommand{\UnknownIncidents}{4\%}
+\newcommand{\UnknownLoss}{0\%}
+\newcommand{\UnknownLossInterval}{0\% to 0\%}
+\newcommand{\UnknownMedian}{0.1}
+\newcommand{\KruskalH}{127}
+\newcommand{\KruskalDf}{5}
+\newcommand{\KruskalP}{< 0.001}
+\newcommand{\KruskalEffect}{0.10}
+\newcommand{\DeltaAccessCode}{0.44}
+\newcommand{\PairCount}{15}
+\newcommand{\PairsSignificant}{5}
+\newcommand{\WinAccessCode}{72\%}
+\newcommand{\TopOne}{46\%}
+\newcommand{\TopFive}{77\%}
+\newcommand{\TopTen}{87\%}
+\newcommand{\TopOneNoLubian}{37\%}
+\newcommand{\TopFiveNoLubian}{72\%}
+\newcommand{\TopTenNoLubian}{84\%}
+\newcommand{\TopFiveCount}{63}
+\newcommand{\ShapeMin}{0.61}
+\newcommand{\ShapeMax}{1.25}
+\newcommand{\TailMinimum}{50}
+\newcommand{\OddsTwenty}{4.1}
+\newcommand{\OddsTwentyInterval}{2.8 to 6.0}
+\newcommand{\LargeCountTwenty}{129}
+\newcommand{\OrgLargeTwenty}{60\%}
+\newcommand{\OrgOtherTwenty}{27\%}
+\newcommand{\OddsFifty}{3.5}
+\newcommand{\OddsFiftyInterval}{2.1 to 5.8}
+\newcommand{\LargeCountFifty}{68}
+\newcommand{\OrgLargeFifty}{59\%}
+\newcommand{\OrgOtherFifty}{29\%}
+\newcommand{\OddsHundred}{3.4}
+\newcommand{\OddsHundredInterval}{1.8 to 6.5}
+\newcommand{\LargeCountHundred}{39}
+\newcommand{\OrgLargeHundred}{59\%}
+\newcommand{\OrgOtherHundred}{30\%}
+\newcommand{\OddsTwentyAdj}{2.6}
+\newcommand{\OddsTwentyAdjInterval}{1.6 to 4.0}
+\newcommand{\OddsFiftyAdj}{2.1}
+\newcommand{\OddsFiftyAdjInterval}{1.2 to 3.9}
+\newcommand{\OddsHundredAdj}{2.4}
+\newcommand{\OddsHundredAdjInterval}{1.1 to 5.3}
+\newcommand{\CustodialAccess}{91\%}
+\newcommand{\OtherAccess}{16\%}
+\newcommand{\PlatformGap}{75}
+\newcommand{\PlatformGapInterval}{68 to 80}
+\newcommand{\CustodialAccessReversed}{82\%}
+\newcommand{\OtherAccessReversed}{27\%}
+\newcommand{\PlatformGapReversed}{54}
+\newcommand{\PlatformGapReversedInterval}{46 to 61}
+\newcommand{\RatioAccess}{3.9}
+\newcommand{\RatioAccessInterval}{2.7 to 5.6}
+\newcommand{\RatioFraud}{3.1}
+\newcommand{\RatioFraudInterval}{1.8 to 5.4}
+\newcommand{\RatioGov}{3.7}
+\newcommand{\RatioGovInterval}{1.3 to 10.6}
+\newcommand{\RatioCex}{4.1}
+\newcommand{\RatioCexInterval}{2.1 to 7.9}
+\newcommand{\RegressionFit}{23\%}
+\newcommand{\RobMainOdds}{3.5}
+\newcommand{\RobMainOddsInterval}{2.1 to 5.8}
+\newcommand{\RobMainAccess}{62\%}
+\newcommand{\RobMainCode}{22\%}
+\newcommand{\RobMainOrg}{66\%}
+\newcommand{\RobNoLubianOdds}{3.4}
+\newcommand{\RobNoLubianOddsInterval}{2.1 to 5.6}
+\newcommand{\RobNoLubianAccess}{54\%}
+\newcommand{\RobNoLubianCode}{27\%}
+\newcommand{\RobNoLubianOrg}{59\%}
+\newcommand{\RobNoTopFiveOdds}{3.5}
+\newcommand{\RobNoTopFiveOddsInterval}{2.1 to 5.8}
+\newcommand{\RobNoTopFiveAccess}{53\%}
+\newcommand{\RobNoTopFiveCode}{29\%}
+\newcommand{\RobNoTopFiveOrg}{58\%}
+\newcommand{\RobReversedOdds}{2.3}
+\newcommand{\RobReversedOddsInterval}{1.4 to 3.9}
+\newcommand{\RobReversedAccess}{65\%}
+\newcommand{\RobReversedCode}{19\%}
+\newcommand{\RobReversedOrg}{69\%}
+\newcommand{\RobAllAltOdds}{2.5}
+\newcommand{\RobAllAltOddsInterval}{1.5 to 4.1}
+\newcommand{\RobAllAltAccess}{67\%}
+\newcommand{\RobAllAltCode}{26\%}
+\newcommand{\RobAllAltOrg}{69\%}
+\newcommand{\RobLubianCodeOdds}{3.3}
+\newcommand{\RobLubianCodeOddsInterval}{2.0 to 5.4}
+\newcommand{\RobLubianCodeAccess}{45\%}
+\newcommand{\RobLubianCodeCode}{39\%}
+\newcommand{\RobLubianCodeOrg}{49\%}
+\newcommand{\RobBybitSupplierOdds}{3.5}
+\newcommand{\RobBybitSupplierOddsInterval}{2.1 to 5.8}
+\newcommand{\RobBybitSupplierAccess}{55\%}
+\newcommand{\RobBybitSupplierCode}{22\%}
+\newcommand{\RobBybitSupplierOrg}{66\%}
+\newcommand{\RobBothCasesOdds}{3.3}
+\newcommand{\RobBothCasesOddsInterval}{2.0 to 5.4}
+\newcommand{\RobBothCasesAccess}{39\%}
+\newcommand{\RobBothCasesCode}{39\%}
+\newcommand{\RobBothCasesOrg}{49\%}
+\newcommand{\RobBinanceOdds}{3.6}
+\newcommand{\RobBinanceOddsInterval}{2.2 to 5.9}
+\newcommand{\RobBinanceAccess}{71\%}
+\newcommand{\RobBinanceCode}{17\%}
+\newcommand{\RobBinanceOrg}{74\%}
+\newcommand{\RobCustodialOdds}{1.5}
+\newcommand{\RobCustodialOddsInterval}{0.2 to 13.0}
+\newcommand{\RobCustodialAccess}{98\%}
+\newcommand{\RobCustodialCode}{2\%}
+\newcommand{\RobCustodialOrg}{98\%}
+\newcommand{\RobDefiOdds}{2.2}
+\newcommand{\RobDefiOddsInterval}{1.2 to 4.1}
+\newcommand{\RobDefiAccess}{46\%}
+\newcommand{\RobDefiCode}{32\%}
+\newcommand{\RobDefiOrg}{51\%}
+\newcommand{\RobNetOdds}{3.6}
+\newcommand{\RobNetOddsInterval}{2.1 to 6.0}
+\newcommand{\RobNetAccess}{61\%}
+\newcommand{\RobNetCode}{22\%}
+\newcommand{\RobNetOrg}{65\%}
+\newcommand{\CustodialTechnical}{7}
+\newcommand{\RobMinOdds}{1.5}
+\newcommand{\RobMaxOdds}{3.7}
+\newcommand{\RobCount}{14}
+\newcommand{\RuleCount}{16}
+\newcommand{\LowConfidence}{163}
+\newcommand{\ImproperCode}{131}
+\newcommand{\LastYearIncidents}{294}
+\newcommand{\PriorYearIncidents}{148}
+\newcommand{\PriorYear}{2025}
+\newcommand{\LastYearMedian}{0.5}
+\newcommand{\PriorYearMedian}{0.9}
+\newcommand{\LargeThreshold}{50~million}
+\newcommand{\BootstrapDraws}{5,000}
+\newcommand{\PaperDate}{26 December 2026}
+\newcommand{\BinanceLoss}{6.3~billion}
+\newcommand{\BinanceDate}{29 October 2026}
+\newcommand{\MooreExchanges}{80}
+\newcommand{\MooreBreaches}{25}
+\newcommand{\OosthoekBreaches}{36}
+\newcommand{\CharoenwongThefts}{30}
+\newcommand{\CharoenwongBreaches}{20}
+\newcommand{\CharoenwongErrors}{5}
+\newcommand{\OlusholaIncidents}{220}
+\newcommand{\OlusholaKeys}{78}
+\newcommand{\BundiEvents}{1,075}
+\newcommand{\BundiLoss}{9.45~billion}
+\newcommand{\BundiSources}{seven}
+\newcommand{\OrxEvents}{700,000}
