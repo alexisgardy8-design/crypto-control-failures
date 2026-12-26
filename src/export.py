@@ -52,7 +52,7 @@ def interval(low, high, form):
     return f"{form(low)} to {form(high)}"
 
 
-def numbers(results, settings, duplicates):
+def numbers(results, settings):
     """All the numbers quoted in the text, as {macro name: value}."""
     out = {}
     quality = results["data_quality"].set_index("measure")["value"]
@@ -71,8 +71,7 @@ def numbers(results, settings, duplicates):
         "MultiChain": integer(quality["incidents_on_several_chains"]),
         "BridgeCount": integer(quality["bridge_incidents"]),
         "DuplicatePairs": integer(quality["duplicate_pairs_to_review"]),
-        "DuplicateShare": pct(duplicates[["first_amount", "second_amount"]].astype(float).min(axis=1).sum()
-                              / float(quality["total_gross_loss_usd"]), 1),
+        "DuplicateShare": pct(float(quality["duplicate_smaller_losses_usd"]) / float(quality["total_gross_loss_usd"]), 1),
     }
     for _, r in results["by_category"].iterrows():
         k = CATEGORY_KEYS[r["category"]]

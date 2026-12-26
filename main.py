@@ -92,8 +92,7 @@ def write_paper_inputs(settings, incidents):
     drawings.mkdir(parents=True, exist_ok=True)
     mapping = load_mapping(resolve(settings, "control_mapping"))
     results = {p.stem: pd.read_csv(p) for p in folder.glob("*.csv")}
-    duplicates = human_files.read(resolve(settings, "duplicate_candidates")).replace("", np.nan)
-    values = export.numbers(results, settings, duplicates)
+    values = export.numbers(results, settings)
     export.write_numbers(values, folder / "numbers.tex")
     paper = folder.parent
     form = export.ssrn_form(values, (paper / "abstract.tex").read_text(encoding="utf-8"),

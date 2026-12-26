@@ -9,5 +9,6 @@ bridge_incidents,97
 incidents_with_returned_funds,27
 returns_above_loss,1
 duplicate_pairs_to_review,32
+duplicate_smaller_losses_usd,66425442.0
 total_gross_loss_usd,21067955507.6
 total_net_loss_usd,18745646807.62

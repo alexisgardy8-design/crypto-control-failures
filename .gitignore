@@ -6,6 +6,14 @@ CLAUDE.md
 data/raw/
 data/processed/
 
+# Private or row-level files, kept on this computer only
+article/
+docs/duplicate_candidates.csv
+docs/manual_checks.csv
+paper/ssrn_submission.md
+*.xlsx
+.env
+
 # Python
 __pycache__/
 *.pyc

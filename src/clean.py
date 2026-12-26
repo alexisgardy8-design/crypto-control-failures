@@ -124,6 +124,7 @@ def quality_summary(df, candidates):
         ("incidents_with_returned_funds", int(df["returned"].notna().sum())),
         ("returns_above_loss", int(df["return_exceeds_loss"].sum())),
         ("duplicate_pairs_to_review", len(candidates)),
+        ("duplicate_smaller_losses_usd", round(candidates[["first_amount", "second_amount"]].min(axis=1).sum(), 2)),
         ("total_gross_loss_usd", round(df["amount"].sum(), 2)),
         ("total_net_loss_usd", round(df["net_amount"].sum(), 2)),
     ], columns=["measure", "value"])

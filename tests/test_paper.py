@@ -2,11 +2,10 @@
 
 import re
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from src import build_paper, export, human_files
+from src import build_paper, export
 from src.classify import load_mapping
 from src.load import ROOT, load_settings
 
@@ -19,9 +18,7 @@ LAYOUT = (r"\\Needspace\{\d+\\baselineskip\}|\\setstretch\{1\}|\\interlinepenalt
 BODY = re.sub(LAYOUT, "", MAIN[MAIN.index(r"\section{Introduction}"):])
 SETTINGS = load_settings()
 RESULTS = {p.stem: pd.read_csv(p) for p in GENERATED.glob("*.csv")}
-VALUES = export.numbers(
-    RESULTS, SETTINGS,
-    human_files.read(ROOT / SETTINGS["paths"]["duplicate_candidates"]).replace("", np.nan))
+VALUES = export.numbers(RESULTS, SETTINGS)
 
 
 def written_numbers():
@@ -63,7 +60,12 @@ def test_abstract_length_and_ssrn_form():
     text = export.expand(ABSTRACT, VALUES)
     assert 150 <= len(text.split()) <= 200
     assert "\\" not in text
-    assert text in (PAPER / "ssrn_submission.md").read_text(encoding="utf-8")
+    assert text in export.ssrn_form(VALUES, ABSTRACT, MAIN)
+
+
+def test_pdf_holds_no_local_path():
+    pdf = (PAPER / "main.pdf").read_bytes()
+    assert not re.search(rb"[A-Z]:[/\\]Users|OneDrive|PTEX\.FileName", pdf)
 
 
 def test_references_are_complete():
