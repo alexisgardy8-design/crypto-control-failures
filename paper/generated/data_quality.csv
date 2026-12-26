@@ -1,0 +1,13 @@
+measure,value
+first_date,2011-06-19
+last_date,2026-10-10
+incidents,1301
+incidents_with_amount,1249
+incidents_missing_amount,52
+incidents_on_several_chains,138
+bridge_incidents,97
+incidents_with_returned_funds,27
+returns_above_loss,1
+duplicate_pairs_to_review,32
+total_gross_loss_usd,21067955507.6
+total_net_loss_usd,18745646807.62

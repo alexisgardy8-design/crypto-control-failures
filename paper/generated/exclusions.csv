@@ -1,0 +1,5 @@
+step,rows,excluded
+Rows in the source file,1301,0
+After removing confirmed duplicates,1301,0
+After removing invalid dates,1301,0
+After removing missing amounts,1249,52
