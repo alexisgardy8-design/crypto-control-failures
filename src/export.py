@@ -257,6 +257,6 @@ Alexis Gardy, ESILV, Paris (alexis.gardy@edu.devinci.fr)
 **Before submitting**
 
 - No review mark is left: `python -m src.build_paper --final` succeeds.
-- DefiLlama has given written permission to use the data.
+- DefiLlama is credited as the source. Keep a dated copy of its press page, which allows press use of the data.
 - Upload `paper/main.pdf`.
 """
