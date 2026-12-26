@@ -108,3 +108,6 @@ def test_sentences_agree_with_the_results():
     assert tail["shape"].is_monotonic_decreasing
     odds = RESULTS["large_loss_odds"]
     assert (odds["low"] > 1).all()
+    interval = categories[["median_low", "median_high"]]
+    assert interval.loc["access_key_management", "median_low"] > interval.loc["code_change_management", "median_high"]
+    assert (RESULTS["tail"]["shape_low"] > 0).all()

@@ -8,7 +8,6 @@
 \usepackage{booktabs,array,longtable,threeparttable}
 \usepackage[font=small,labelfont=bf,skip=5pt,justification=raggedright,singlelinecheck=false,position=top]{caption}
 \usepackage{enumitem,titlesec}
-\usepackage{tcolorbox}
 \usepackage[authoryear,round]{natbib}
 \usepackage{xurl}
 \definecolor{ink}{HTML}{1C4F8F}
@@ -30,7 +29,7 @@
 \displaywidowpenalty=10000
 \raggedbottom
 \setlist{topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=1.4em}
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{13pt}{4pt}
 \titlespacing*{\subsection}{0pt}{9pt}{1pt}
@@ -46,7 +45,7 @@
 \thispagestyle{plain}
 {\small\textsc{Working paper -- not peer reviewed}\par}
 \vspace{12pt}
-{\LARGE\bfseries\color{ink} Stolen Keys or Broken Code?\par}
+{\LARGE\bfseries Stolen Keys or Broken Code?\par}
 \vspace{2pt}
 {\Large Which Control Failures Lie Behind the Largest Crypto Thefts\par}
 \vspace{12pt}
@@ -54,7 +53,7 @@
 ESILV, Paris \quad \href{mailto:alexis.gardy@edu.devinci.fr}{alexis.gardy@edu.devinci.fr}\par
 \PaperDate{}\par
 \vspace{8pt}
-{\color{ink}\hrule height 0.6pt}
+{\hrule height 0.6pt}
 \vspace{10pt}
 {\large\bfseries Abstract\par}
 \input{abstract}
@@ -63,60 +62,52 @@ ESILV, Paris \quad \href{mailto:alexis.gardy@edu.devinci.fr}{alexis.gardy@edu.de
 
 \textbf{JEL codes:} G23, G32, K24, K42
 
-\textbf{Use of AI.} [AUTHOR TO REVIEW] The author used Claude (Anthropic), through Claude Code, to write the analysis code, search for and check references, draft the text, and format the paper. The author chose the topic, set the requirements, and approved the study plan and the treatment of the data. The author reviewed and edited the output and takes full responsibility for the content.
+% [AUTHOR TO REVIEW]
+\textbf{Use of AI.} The author used Claude (Anthropic), through Claude Code, to write the analysis code, search for and check references, draft the text, and format the paper. The author chose the topic, set the requirements, and approved the study plan and the treatment of the data. The author reviewed the output and takes full responsibility for the content.
 \end{singlespace}
-\clearpage
+\vspace{4pt}
 
-\Needspace{9\baselineskip}
 \section{Introduction}
 
-On \BinanceDate{}, Binance told its users that about USD~\BinanceLoss{} had been stolen. Its first account of the attack did not mention a clever flaw in a smart contract. It mentioned an engineer's laptop. Someone had gained access to it, and had then been able to order transactions that nobody had authorised \citep{Power2026}.
+Crypto platforms hold large amounts of money that can be moved in a few minutes and is difficult to recover. They have therefore become a regular target for cybercriminals. On \BinanceDate{}, Binance told its users that about USD~\BinanceLoss{} had been stolen. According to its first account, the attacker had gained access to an engineer's laptop and had then ordered transactions that nobody had authorised \citep{Power2026}. This account did not mention a flaw in the code of a smart contract.
 
-That story sits badly with the usual picture of crypto theft. We tend to imagine a brilliant attacker reading code at night and finding the one line that everybody missed. Such attacks exist, and they are common. But are they the ones that cost the most?
+This case illustrates a wider problem. The theft of crypto-assets may appear to be a purely technical matter, since these assets exist only as code. However, a theft can also result from a stolen key, a deceived employee or a compromised supplier. These causes are familiar to banks and auditors, who treat them as failures of internal control. The distinction matters in practice, because a coding error and a stolen key do not call for the same protection.
 
-This paper puts a simple question to \Incidents{} thefts recorded between \FirstYear{} and \LastYear{}: \emph{which control failed?} A control is anything meant to stop a loss before it happens. A code review is a control. So is a rule that two people must approve a transfer. When a theft succeeds, at least one of them did not do its job.
+This paper studies which control failures lie behind the largest crypto thefts. A control is defined here as any measure that is meant to prevent a loss, such as a code review or a rule that requires two people to approve a transfer. The paper also examines two related questions. The first is whether the failures differ between platforms that hold their clients' funds and decentralised finance (DeFi). The second is whether European rules on digital resilience address the controls that failed.
 
-Three questions follow.
-\begin{enumerate}
-\item Which control failures lie behind the largest thefts, and are they the same as those behind ordinary ones?
-\item Does the answer differ between platforms that hold their clients' funds and decentralised finance (DeFi)?
-\item Do the European rules on digital resilience address the controls that failed?
-\end{enumerate}
+The analysis covers \Incidents{} incidents recorded between \FirstYear{} and \LastYear{}. Each incident is assigned to a control category by explicit rules, and losses are then compared between categories. The main result is that large thefts have a different profile from the others. Above USD~\LargeThreshold{}, \OrgLargeFifty{} of thefts come from an organisational weakness, that is, from people, keys, decision rights or suppliers. The share is \OrgOtherFifty{} among smaller thefts.
 
-The short answer is that large thefts look different. Above USD~\LargeThreshold{}, \OrgLargeFifty{} of them come from an organisational weakness: people, keys, or decision rights. Among smaller thefts the share is \OrgOtherFifty{}. Code failures are the everyday incident. Access failures are over-represented among the disasters.
+The paper makes three contributions. First, it classifies thefts by the control that failed, and not only by the technique of the attacker. Second, it covers centralised platforms and DeFi in the same dataset. Third, it measures how far each result depends on the classification, which proves to be important because a few very large thefts dominate the total.
 
-A second result deserves the same attention, because it limits the first. Total losses depend on a handful of events. Access and key management accounts for \AccessLoss{} of the value stolen in the main results. Relabel only two incidents, in a way that press reports make plausible, and the share falls to \RobBothCasesAccess{}, level with code. Anyone who quotes a single percentage for ``the cost of stolen keys'' is really quoting the way two or three cases were labelled.
-
-The paper makes three contributions. It classifies thefts by the control that failed, rather than by attack technique or by type of loss event. It covers platforms that hold client funds as well as DeFi, which most quantitative work treats separately. And it shows, version by version, how far each result depends on the labels. The hypotheses were written down before any loss was computed by category, and the changes made since are listed in the repository.
+The rest of the paper is organised as follows. Section~\ref{sec:literature} reviews the literature and states the hypotheses. Section~\ref{sec:data} presents the data and the classification. Section~\ref{sec:method} describes the method. Section~\ref{sec:results} reports the results and Section~\ref{sec:robustness} tests their robustness. Section~\ref{sec:discussion} discusses their implications and limitations, and Section~\ref{sec:conclusion} concludes.
 
 \Needspace{9\baselineskip}
-\section{Related literature}
+\section{Literature review and hypotheses}\label{sec:literature}
 
-\paragraph{Exchanges.} Research on crypto theft began with exchanges. \citet{MooreChristin2013} study the risk that a Bitcoin exchange closes and leaves its clients unpaid. In later work covering \MooreExchanges{} exchanges, \MooreBreaches{} had suffered a security breach \citep{Moore2018}. \citet{Oosthoek2020} examine \OosthoekBreaches{} breaches of Bitcoin exchanges and find that most relied on fairly simple methods. \citet{Charoenwong2021} attribute \CharoenwongBreaches{} of \CharoenwongThefts{} large thefts to security breaches, \CharoenwongErrors{} to human error and \CharoenwongErrors{} to insiders.
+\subsection{Thefts from crypto platforms}
 
-\paragraph{DeFi.} A second strand looks at protocols. \citet{Werner2022} and \citet{Zhou2023} organise what is known about DeFi and the attacks on it. \citet{Qin2021} show how very short loans, repaid within one transaction, can finance the manipulation of a price.
+The first studies focus on centralised exchanges. \citet{MooreChristin2013} study the risk that a Bitcoin exchange closes and leaves its clients unpaid. In later work covering \MooreExchanges{} exchanges, \MooreBreaches{} had suffered a security breach \citep{Moore2018}. \citet{Oosthoek2020} examine \OosthoekBreaches{} breaches of Bitcoin exchanges and find that most of them relied on fairly simple methods. \citet{Charoenwong2021} attribute \CharoenwongBreaches{} of \CharoenwongThefts{} large thefts to security breaches, \CharoenwongErrors{} to human error and \CharoenwongErrors{} to insiders.
 
-\paragraph{Both together.} \citet{Olushola2025} assemble \OlusholaIncidents{} incidents on centralised and decentralised exchanges. Compromised wallets and keys are the largest group of repeated attacks in their data, with \OlusholaKeys{} incidents. The present paper agrees with that finding. It adds a larger set of incidents, a test of whether large thefts differ from small ones, and a measure of how much the answer depends on the labels.
+A second group of studies examines DeFi protocols. \citet{Werner2022} and \citet{Zhou2023} organise the existing knowledge on DeFi and on the attacks against it. \citet{Qin2021} show how very short loans, which are repaid within one transaction, can finance the manipulation of a price. More recently, \citet{Olushola2025} assemble \OlusholaIncidents{} incidents on centralised and decentralised exchanges. Compromised wallets and keys form the largest group of repeated attacks in their data, with \OlusholaKeys{} incidents.
 
-\paragraph{Operational risk.} Banks have studied this type of loss for a long time. \citet{Moscadelli2004} models losses collected by the Basel Committee and focuses on their heavy tail. \citet{Eling2019} do the same for cyber losses. \citet{Aldasoro2020} use more than \OrxEvents{} loss events from large banks and find that cyber losses are a small part of operational losses, but can be a large part of the capital needed to cover them. \citet{Aldasoro2022} study what drives the cost of cyber events across sectors.
+\subsection{Operational and cyber risk}
 
-\paragraph{The closest paper.} \citet{Bundi2026} brings the two worlds together. ``Pricing the DeFi Tail'' merges \BundiSources{} public sources into \BundiEvents{} DeFi events worth USD~\BundiLoss{}, assigns each one a Basel event type, and asks whether protocols or depositors pay for the risk. Those data are better reconciled than mine, and the reading of crypto thefts through Basel categories is a contribution of that study, not of this one.
+The banking literature offers a framework for this type of loss. \citet{Moscadelli2004} models the operational losses collected by the Basel Committee and focuses on their heavy tail. \citet{Eling2019} study the same property for cyber losses. \citet{Aldasoro2020} use more than \OrxEvents{} loss events from large banks. They find that cyber losses are a small part of operational losses, but can represent a large part of the capital needed to cover them. \citet{Aldasoro2022} study the factors that explain the cost of cyber events across sectors.
 
-This paper adds something different. In Bundi's classification, a coding error and a stolen password both fall under External Fraud. That is correct under Basel, which describes \emph{what happened}. It does not help a person who must decide \emph{what to fix}. Here the two are separated, since one calls for testing and the other for access rules. The paper also includes platforms that hold client funds, which Bundi leaves out. In return, it says nothing about capital or yields, which Bundi covers.
+The closest study is that of \citet{Bundi2026}, who applies this framework to DeFi. The author merges \BundiSources{} public sources into \BundiEvents{} events worth USD~\BundiLoss{}, assigns a Basel event type to each of them, and asks whether protocols or depositors pay for the risk. The reading of crypto thefts through Basel categories is therefore a contribution of that study and not of this one. In that classification, a coding error and a stolen password both belong to External Fraud. This choice is correct under Basel, which describes the event. It does not identify the control that should be repaired, which is the purpose of the present paper. In addition, this paper includes platforms that hold client funds, which Bundi leaves out.
+
+\subsection{Hypotheses}
+
+Five hypotheses follow from this literature. They were written before any loss was computed by control category. The first hypothesis is that organisational weaknesses are more frequent among large thefts than among the others. The second is that the median loss differs between control categories and is highest for access and key management. The third is that access failures represent a larger share of incidents on centralised platforms than in DeFi. The fourth is that losses are highly concentrated, so that the largest 5\% of thefts account for more than half of the total. The fifth is that the distribution of losses has a heavy upper tail.
 
 \Needspace{9\baselineskip}
-\section{Data}
+\section{Data and classification}\label{sec:data}
 
-\subsection{Source}
+\subsection{Source and cleaning}
 
-The data come from DefiLlama Hacks, a public list of thefts from crypto platforms, in a version posted on Kaggle. They run from \FirstDate{} to \LastDate{}. For each incident the file gives a date, a name, a type of target, a broad classification, a technique, the amount lost in US dollars, and the amount returned when it is known.
+The data come from DefiLlama Hacks, a public list of thefts from crypto platforms, in a version posted on Kaggle. They cover the period from \FirstDate{} to \LastDate{}. For each incident, the file gives a date, a name, a type of target, a broad classification, a technique and the amount lost in US dollars. It also gives the amount returned when this amount is known. The Kaggle version contains additional columns written by a language model, such as a ``root cause'' and a confidence score. These columns were not used, because they do not constitute independent evidence.
 
-The Kaggle version also holds columns written by a language model, such as a ``root cause'' and a confidence score. They were never loaded. They would have looked like independent evidence without being any.
-
-\Needspace{6\baselineskip}
-\subsection{Cleaning}
-
-Table~\ref{tab:exclusions} shows what is kept at each step.
+Table~\ref{tab:exclusions} presents the number of incidents kept at each step of the cleaning.
 
 \begin{table}[H]
 \caption{From the source file to the sample}\label{tab:exclusions}
@@ -124,20 +115,13 @@ Table~\ref{tab:exclusions} shows what is kept at each step.
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} incidents without an amount are kept when counting incidents and left out when measuring losses.}
 \end{table}
 
-Three choices matter.
+The table shows that the only reduction comes from missing amounts. The source reports an amount of zero for \IncidentsMissing{} incidents. These amounts are treated as missing, because a theft necessarily involves a loss. The remaining \IncidentsKnown{} incidents represent a total loss of USD~\TotalLoss{}.
 
-\textit{A zero is not a loss of zero.} For \IncidentsMissing{} incidents the amount is zero. A theft of nothing is not a theft, so the amount is treated as missing.
+Two other choices affect the measurement of losses. First, \MultiChain{} incidents involved several blockchains, and each of them is counted only once. A search for duplicates also found \DuplicatePairs{} pairs of incidents that are close in time and share a name or an amount. Most of them appear to be separate events and none was removed. If the smaller incident of every pair were a duplicate, total losses would fall by only \DuplicateShare{}. Second, losses are measured before any recovery of funds. A return is recorded for only \ReturnedCount{} incidents, and a missing value does not prove that nothing was returned. Net losses are therefore used only as a robustness check.
 
-\textit{One theft, one row.} Some thefts, \MultiChain{} in all, touched several blockchains. Each is a single row, so its loss is counted once. In addition, \DuplicatePairs{} pairs of incidents are close in time and share a name or an amount. Most look like separate events, and none was removed. If the smaller incident of every pair were a duplicate, total losses would fall by \DuplicateShare{}.
+\subsection{Evolution of recorded incidents}
 
-\textit{Gross losses come first.} A return is recorded for only \ReturnedCount{} incidents. A blank may mean that nothing came back, or that nobody wrote it down. A return may also be a refund paid by the platform rather than money taken back from the thief. Net losses are therefore a secondary check.
-
-The \IncidentsKnown{} incidents with a known amount add up to USD~\TotalLoss{}. The file ends before the Binance theft described in the introduction. That case enters only in a robustness check.
-
-\Needspace{6\baselineskip}
-\subsection{What the list leaves out}
-
-A list of thefts is not a census. Small incidents of the early years were less likely to be noticed or written down, and the source records more of them each year. Figure~\ref{fig:years} shows \LastYearIncidents{} incidents in \LastYear{}, although the year is incomplete, against \PriorYearIncidents{} in \PriorYear{}. Over the same period the median loss moved from USD~\PriorYearMedian{} million to USD~\LastYearMedian{} million. [AUTHOR TO REVIEW] More small thefts, better recording, or both could explain this. The data cannot tell them apart, so the paper draws no conclusion on whether crypto is becoming safer or more dangerous.
+Figure~\ref{fig:years} presents the number of incidents recorded each year. Each bar is divided according to the type of weakness, which is defined in Section~\ref{sec:taxonomy}.
 
 \begin{figure}[H]
 \caption{Incidents recorded each year, by type of weakness}\label{fig:years}
@@ -145,16 +129,17 @@ A list of thefts is not a census. Small incidents of the early years were less l
 \source{\textit{Source:} DefiLlama Hacks, author's classification. \textit{Note:} * incomplete year, data until \LastDate{}. The rise reflects better recording as well as more thefts.}
 \end{figure}
 
-For the same reason, the paper gives no probability of being hacked. That would require the number of platforms that could have been attacked, which is not known.
+The figure shows a strong increase in the number of recorded incidents. The source contains \LastYearIncidents{} incidents for \LastYear{}, although the year is incomplete, against \PriorYearIncidents{} for \PriorYear{}. Over the same period, the median loss decreased from USD~\PriorYearMedian{} million to USD~\LastYearMedian{} million.
 
-\Needspace{9\baselineskip}
-\section{A taxonomy of control failures}
+% [AUTHOR TO REVIEW]
+This increase should be interpreted with caution. It may reflect a larger number of small thefts, a better recording of incidents, or both. The data do not separate these explanations. For this reason, the paper does not conclude that crypto platforms are becoming more or less safe. It also gives no probability of being attacked, because the number of platforms exposed to the risk is unknown.
 
-\subsection{Six ways to lose the money}
+\Needspace{6\baselineskip}
+\subsection{Classification of control failures}\label{sec:taxonomy}
 
-Attack techniques have technical names and change quickly. Controls change slowly, and an auditor already knows them. Table~\ref{tab:taxonomy} groups the incidents into six control categories, plus one for thefts whose technique is not recorded.
+The source describes incidents by attack technique. This paper groups these techniques into six control categories, which are presented in Table~\ref{tab:taxonomy}. A seventh group contains the incidents whose technique is not recorded.
 
-An \emph{oracle} is a service that tells a program the price of an asset. A \emph{bridge} moves value from one blockchain to another. Bridges are classified by the cause of the theft, not by the target. A bridge robbed with stolen keys is an access failure. Only a failure in the bridge's own checks belongs to ``Third parties and bridges''.
+Two terms used in the table require a definition. An oracle is a service that provides a program with the price of an asset. A bridge is a service that moves value from one blockchain to another. Bridges are classified according to the cause of the theft and not according to the target. A bridge robbed with stolen keys is therefore an access failure, while a failure in the verification carried out by the bridge itself belongs to ``Third parties and bridges''.
 
 \begin{table}[H]
 \caption{The control categories}\label{tab:taxonomy}
@@ -179,48 +164,31 @@ Internal fraud & The team took the funds & The founders empty the pool \\
 \source{\textit{Source:} author.}
 \end{table}
 
-\Needspace{6\baselineskip}
-\subsection{Rules rather than impressions}
+Appendix~\ref{app:basel} compares the categories with the loss event types of the \citet{Basel2006}. Only internal fraud corresponds closely to a Basel type. Most of the other categories fall under External Fraud, whatever the control that failed. The Basel types remain useful for reporting losses, but they provide less information on the measures to be taken.
 
-Each incident is assigned to a category by one of \RuleCount{} explicit rules, from its original classification and technique. They were written before any loss was computed by category, and Appendix~\ref{app:rules} lists them all. Each rule also carries a level of confidence and, where a second reading is reasonable, an alternative category.
+Each incident is assigned to a category by one of \RuleCount{} explicit rules, which are listed in Appendix~\ref{app:rules}. The rules use the original classification and the technique. Each rule has a level of confidence and, where a second interpretation is reasonable, an alternative category. The most difficult label is ``Improper Access Control''. In a smart contract, it usually means that the code did not verify the identity of the caller. On a centralised platform, it more probably means that a person obtained rights that they should not have had. The rules therefore assign it to code in the first case, which concerns \ImproperCode{} incidents, and to access in the second.
 
-The most delicate label is ``Improper Access Control''. On a smart contract it usually means that the programmer forgot to check who was calling. On an exchange it is more likely to mean that someone obtained rights they should not have had. The rules therefore send it to code in the first case (\ImproperCode{} incidents) and to access in the second. Section~\ref{sec:robustness} reports what happens when the choice is reversed.
-
-\Needspace{6\baselineskip}
-\subsection{Technical and organisational weaknesses}
-
-The incidents are also split in two. A weakness is \emph{technical} when the flaw is in code, protocol design, a price feed or the checks of a bridge. It is \emph{organisational} when it is in people, credentials, keys, decision rights or a supplier's service.
-
-The line is not perfectly clean. A coding error that reaches production is also a failure of review, and review is a classic control. Two readings are therefore possible. In the \emph{narrow} reading, used in the tests, technical and organisational weaknesses are opposed. In the \emph{broad} reading, every category in Table~\ref{tab:taxonomy} is a control that failed, and the question becomes which one.
-
-\Needspace{6\baselineskip}
-\subsection{Why Basel categories are not enough}
-
-Appendix~\ref{app:basel} maps each category to the loss event types of \citet{Basel2006}. Only internal fraud matches well. The rest mostly end up in External Fraud, whatever the control that gave way. Governance attacks have no natural place at all, since the attacker may follow the voting rules to the letter. Event types remain useful for reporting losses. They are less useful for deciding what to repair.
+The incidents are also divided into two broader groups. A weakness is technical when the flaw is located in the code, the design of the protocol, a price feed or the verification of a bridge. It is organisational when it concerns people, credentials, keys, decision rights or a supplier. This separation is not perfect, because a coding error that reaches production is also a failure of review. It nevertheless makes it possible to test the first hypothesis.
 
 \Needspace{9\baselineskip}
-\section{Method}
+\section{Method}\label{sec:method}
 
-The tools are deliberately simple, because the losses are not. A few incidents are hundreds or thousands of times larger than the typical one, and averages would mostly describe those few.
+The distribution of losses is very unequal, since a few thefts are hundreds or thousands of times larger than the typical one. The method therefore relies mainly on medians, ranks and proportions, which are less sensitive to extreme values than averages. All intervals are given at the 95\% level.
 
-\textbf{Counts, totals and medians.} Shares of incidents come with Wilson intervals. Totals, shares of loss and medians come with percentile bootstrap intervals from \BootstrapDraws{} resamples. All intervals are at the 95\% level.
+The first step describes the categories. Shares of incidents are presented with Wilson intervals. Total losses, shares of losses and medians are presented with bootstrap intervals based on \BootstrapDraws{} resamples. The test of \citet{Kruskal1952} then examines whether losses differ between the six known categories. Pairs of categories are compared with rank tests, and Holm's correction is applied because several tests are carried out. The size of each difference is measured by Cliff's delta \citep{Cliff1993}. This indicator is the probability that a loss from the first group exceeds a loss from the second, minus the reverse probability.
 
-\textbf{Differences between categories.} A \citet{Kruskal1952} test asks whether losses differ across the six known categories. Pairs are then compared with rank tests, with Holm's correction for multiple tests. Cliff's delta \citep{Cliff1993} measures the size of each difference: it is the probability that a loss from the first group exceeds one from the second, minus the reverse.
+The second step tests the first hypothesis. The share of organisational weaknesses is compared between thefts above and below USD~\LargeThreshold{} with an odds ratio. This threshold was fixed in advance, and two other thresholds are used as checks. Centralised platforms lose larger amounts and are attacked in a different way, which could explain the result. A second estimate therefore holds the type of platform constant with the Mantel-Haenszel method. The difference between centralised platforms and other targets is measured with the interval of \citet{Newcombe1998}.
 
-\textbf{Large thefts.} The main test compares the share of organisational weaknesses above and below USD~\LargeThreshold{} with an odds ratio. The threshold was fixed in advance, with two others as checks. Because exchanges both lose more and are attacked differently, a second version holds the type of platform constant (Mantel-Haenszel).
+The third step studies the concentration of losses. It uses a Lorenz curve and the share of the largest thefts. The upper tail is modelled with a generalised Pareto distribution \citep{Pickands1975} above four thresholds. No estimate is made with fewer than \TailMinimum{} losses above the threshold.
 
-\textbf{Platforms.} The share of access failures is compared between custodial platforms and other targets, with the interval of \citet{Newcombe1998} for the difference.
-
-\textbf{Concentration and tail.} A Lorenz curve and top shares describe concentration. The upper tail is modelled with a generalised Pareto distribution \citep{Pickands1975} above four thresholds. No estimate is made with fewer than \TailMinimum{} losses above the threshold, which rules out a tail for each category.
-
-\textbf{Regression.} The logarithm of the loss is regressed on the control category, the type of target and the year, with standard errors robust to unequal variance \citep{MacKinnon1985}. The coefficients describe associations. Nothing in the design allows a causal reading.
+The last step is a linear regression. The logarithm of the loss is explained by the control category, the type of target and the year. Standard errors are robust to unequal variance \citep{MacKinnon1985}. The coefficients describe associations and do not establish causal effects.
 
 \Needspace{9\baselineskip}
-\section{Results}
+\section{Results}\label{sec:results}
 
-\subsection{Code fails often, access fails expensively}
+\subsection{Frequency and total losses}
 
-Figure~\ref{fig:shares} shows two rankings that do not match. Code failures are the most frequent, with \CodeIncidents{} of incidents, but they represent \CodeLoss{} of the value stolen. Access failures are fewer, \AccessIncidents{} of incidents, and represent \AccessLoss{} of the value.
+Figure~\ref{fig:shares} compares, for each control category, its share of incidents and its share of the value stolen.
 
 \begin{figure}[H]
 \caption{Share of incidents and share of value stolen, by control that failed}\label{fig:shares}
@@ -228,7 +196,9 @@ Figure~\ref{fig:shares} shows two rankings that do not match. Code failures are 
 \source{\textit{Source:} DefiLlama Hacks, author's classification. \textit{Note:} \Incidents{} incidents, of which \IncidentsKnown{} have a known loss.}
 \end{figure}
 
-The interval around that last figure is wide: \AccessLossInterval{}. Table~\ref{tab:categories} gives the details. The width is a warning in itself. It says that a different draw of a few large thefts would move the share a great deal.
+The figure shows that the most frequent failures are not the most expensive. Code failures represent \CodeIncidents{} of incidents but \CodeLoss{} of the value stolen. Access failures represent only \AccessIncidents{} of incidents but \AccessLoss{} of the value stolen. The other categories have a smaller weight on both measures.
+
+Table~\ref{tab:categories} completes the figure with the amounts and the intervals.
 
 \begin{table}[H]
 \caption{Incidents and losses by control that failed}\label{tab:categories}
@@ -236,10 +206,12 @@ The interval around that last figure is wide: \AccessLossInterval{}. Table~\ref{
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} losses in millions of US dollars. 95\% bootstrap intervals in brackets.}
 \end{table}
 
-\Needspace{6\baselineskip}
-\subsection{The typical loss also differs}
+The table shows that the share of access failures in total losses is uncertain, since its interval extends from \AccessLossInterval{}. This width is explained by the small number of very large thefts, which have a strong influence on the total. The share should therefore be read as an order of magnitude.
 
-Totals are driven by extremes. Medians are not. Figure~\ref{fig:medians} shows that the typical access failure costs USD~\AccessMedian{} million, against USD~\CodeMedian{} million for a code failure.
+\Needspace{6\baselineskip}
+\subsection{Typical loss by category}
+
+Total losses depend on extreme cases, whereas the median describes a typical theft. Figure~\ref{fig:medians} presents the median loss of each category with its interval.
 
 \begin{figure}[H]
 \caption{Median loss by control that failed, with 95\% intervals}\label{fig:medians}
@@ -247,14 +219,14 @@ Totals are driven by extremes. Medians are not. Figure~\ref{fig:medians} shows t
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} logarithmic scale; n is the number of incidents with a known loss.}
 \end{figure}
 
-The difference across categories is unlikely to be due to chance (Kruskal-Wallis $H = \KruskalH{}$, \KruskalDf{} degrees of freedom, $p \KruskalP{}$). Pick one access failure and one code failure at random: the access failure is the more costly one about \WinAccessCode{} of the time, counting ties as half.
+The figure shows that access failures have the highest median loss, at USD~\AccessMedian{} million. The median loss of code failures is USD~\CodeMedian{} million. The intervals of these two categories do not overlap. The Kruskal-Wallis test confirms that losses differ between categories ($H = \KruskalH{}$, \KruskalDf{} degrees of freedom, $p \KruskalP{}$). If one access failure and one code failure are drawn at random, the access failure is the more expensive in about \WinAccessCode{} of cases, with ties counted as half.
 
-Not every pair can be separated. After correction, \PairsSignificant{} of \PairCount{} comparisons are significant (Appendix~\ref{app:tests}). Access failures cannot be told apart from governance attacks or internal fraud, which are also costly but rare in the data. The hypothesis that access has the highest median holds in the main results. As Section~\ref{sec:robustness} shows, it does not survive every reading of the labels.
+However, not all categories can be separated. After correction, \PairsSignificant{} of the \PairCount{} comparisons are significant (Appendix~\ref{app:tests}). In particular, access failures do not differ significantly from governance attacks or internal fraud, which are rare in the data. The second hypothesis is therefore supported by the main results, but with reservations that are examined in Section~\ref{sec:robustness}.
 
 \Needspace{6\baselineskip}
-\subsection{Large thefts have a different profile}
+\subsection{Profile of large thefts}
 
-This is the central result. Table~\ref{tab:large} compares large thefts with the others.
+Table~\ref{tab:large} tests the first hypothesis, which is the central question of the paper. It compares the share of organisational weaknesses among large thefts and among the others, for three thresholds.
 
 \begin{table}[H]
 \caption{Share of organisational weaknesses among large and other losses}\label{tab:large}
@@ -262,25 +234,21 @@ This is the central result. Table~\ref{tab:large} compares large thefts with the
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} odds ratios with 95\% intervals. A value above one means that organisational weaknesses are more frequent among large losses. The last column holds the type of platform (custodial or not) constant. Incidents with an unclear weakness are left out.}
 \end{table}
 
-Among the \LargeCountFifty{} thefts above USD~\LargeThreshold{}, \OrgLargeFifty{} come from an organisational weakness, against \OrgOtherFifty{} of the others. The odds ratio is \OddsFifty{} (\OddsFiftyInterval{}). The other two thresholds tell the same story.
+The table shows that organisational weaknesses are more frequent among large thefts at every threshold. Among the \LargeCountFifty{} thefts above USD~\LargeThreshold{}, \OrgLargeFifty{} come from an organisational weakness, against \OrgOtherFifty{} of the others. The odds ratio is \OddsFifty{}, with an interval from \OddsFiftyInterval{}. The first hypothesis is supported.
 
-Part of this gap comes from \emph{who} was attacked. Exchanges hold large sums and almost always fail on access. Comparing like with like, the odds ratio falls to \OddsFiftyAdj{} (\OddsFiftyAdjInterval{}). The effect is smaller but still there.
-
-[AUTHOR TO REVIEW] A plausible reading is that a stolen key opens everything the key protects, while a coding error is often limited to one contract or one pool. The data are consistent with this idea but do not test it, because they do not say how much money was within reach of each attack.
+Part of this difference is explained by the type of platform, because centralised platforms suffer large losses and mostly fail on access. When the type of platform is held constant, the odds ratio decreases to \OddsFiftyAdj{}, with an interval from \OddsFiftyAdjInterval{}. The association is weaker but remains above one.
 
 \Needspace{6\baselineskip}
-\subsection{Two worlds, two weak points}
+\subsection{Centralised platforms and DeFi}
 
-On platforms that hold client funds, \CustodialAccess{} of incidents with a known cause are access failures. Elsewhere, mostly in DeFi, the share is \OtherAccess{}. The gap is \PlatformGap{} percentage points (\PlatformGapInterval{}).
+The two types of platform do not fail in the same way. On platforms that hold client funds, \CustodialAccess{} of incidents with a known cause are access failures. The share is \OtherAccess{} for the other targets, which are mostly DeFi protocols. The difference is \PlatformGap{} percentage points, with an interval from \PlatformGapInterval{}. The third hypothesis is supported.
 
-Part of this is built into the rules, which read ``Improper Access Control'' differently on the two types of platform. With the opposite reading the shares become \CustodialAccessReversed{} and \OtherAccessReversed{}, and the gap is still \PlatformGapReversed{} points (\PlatformGapReversedInterval{}).
-
-[AUTHOR TO REVIEW] This is not very surprising. A smart contract publishes its code for anyone to inspect, including thieves. An exchange exposes less code to the public, but it employs people, and people can be deceived.
+The classification itself explains part of this difference, because ``Improper Access Control'' is interpreted differently on the two types of platform. With the opposite interpretation, the shares become \CustodialAccessReversed{} and \OtherAccessReversed{}. The difference decreases to \PlatformGapReversed{} points, with an interval from \PlatformGapReversedInterval{}, and therefore remains large.
 
 \Needspace{6\baselineskip}
-\subsection{A few thefts make the total}
+\subsection{Concentration of losses}
 
-The largest 1\% of thefts account for \TopOne{} of all losses, the largest 5\% for \TopFive{}, and the largest 10\% for \TopTen{} (Figure~\ref{fig:lorenz}). In other words, \TopFiveCount{} incidents make up most of the history of crypto theft measured in dollars. Without LuBian, the largest case in the file, the share of the top 5\% is \TopFiveNoLubian{}.
+Figure~\ref{fig:lorenz} presents the Lorenz curve of losses. The horizontal axis ranks incidents from the smallest to the largest, and the vertical axis gives their cumulative share of the value stolen.
 
 \begin{figure}[H]
 \caption{Concentration of losses (Lorenz curve)}\label{fig:lorenz}
@@ -288,7 +256,9 @@ The largest 1\% of thefts account for \TopOne{} of all losses, the largest 5\% f
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} the further the curve is from the diagonal, the more the total depends on a few incidents.}
 \end{figure}
 
-The upper tail is heavy at every threshold (Figure~\ref{fig:tail}, right). The shape parameter lies between \ShapeMin{} and \ShapeMax{}, and falls as the threshold rises. A value above one would mean that the average loss has no finite limit. Every interval includes one, so the data do not settle the matter. What they do show is that an average loss, computed on this sample, is a poor guide to the next one.
+The curve remains close to zero for most incidents and rises only at the end, which indicates a very strong concentration. The largest 1\% of thefts account for \TopOne{} of total losses, the largest 5\% for \TopFive{} and the largest 10\% for \TopTen{}. The largest 5\% represent only \TopFiveCount{} incidents. Without LuBian, the largest theft in the file, their share is still \TopFiveNoLubian{}. The fourth hypothesis is supported.
+
+Figure~\ref{fig:tail} examines the largest losses in more detail. The left panel gives the share of incidents that exceed each amount, for the two types of weakness. The right panel gives the shape parameter of the generalised Pareto distribution, which measures how heavy the tail is.
 
 \begin{figure}[H]
 \caption{Losses by type of weakness (left) and tail estimates (right)}\label{fig:tail}
@@ -296,34 +266,27 @@ The upper tail is heavy at every threshold (Figure~\ref{fig:tail}, right). The s
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} left, share of incidents with a loss at least as large as the value on the axis. Right, shape of the generalised Pareto distribution with 95\% bootstrap intervals; n is the number of losses above the threshold.}
 \end{figure}
 
-\Needspace{6\baselineskip}
-\subsection{Holding target and year constant}
+In the left panel, the curve of organisational weaknesses lies above that of technical weaknesses for almost all amounts, which means that high losses are more frequent in this group. In the right panel, the shape parameter lies between \ShapeMin{} and \ShapeMax{} and decreases as the threshold rises. All the intervals exclude zero, which supports the fifth hypothesis. They also include one, the value above which the theoretical average is infinite. The average loss observed in the past is therefore a poor guide to future losses.
 
-The regression in Appendix~\ref{app:tests} compares incidents of the same year and the same type of target. Access failures are associated with losses \RatioAccess{} times those of code failures (\RatioAccessInterval{}). The ratio is \RatioGov{} for governance attacks (\RatioGovInterval{}) and \RatioFraud{} for internal fraud (\RatioFraudInterval{}). Centralised exchanges lose \RatioCex{} times as much as DeFi protocols (\RatioCexInterval{}). The model explains \RegressionFit{} of the variation in log losses. Most of what makes one theft larger than another is therefore not in these variables. One obvious absentee is the amount of money the platform held.
+\Needspace{6\baselineskip}
+\subsection{Regression analysis}
+
+The regression compares incidents of the same year and the same type of target. Its complete results are given in Appendix~\ref{app:tests}. Access failures are associated with losses \RatioAccess{} times as high as those of code failures, with an interval from \RatioAccessInterval{}. The ratio is \RatioGov{} for governance attacks (\RatioGovInterval{}) and \RatioFraud{} for internal fraud (\RatioFraudInterval{}). Losses on centralised exchanges are \RatioCex{} times as high as those of DeFi protocols (\RatioCexInterval{}). The model explains \RegressionFit{} of the variation in the logarithm of losses. Most of the differences between thefts therefore remain unexplained by these variables. The amount of money held by the platform, which is not observed, is a likely missing factor.
 
 \Needspace{9\baselineskip}
 \section{Robustness checks}\label{sec:robustness}
 
-A classification is a set of choices, so the useful question is which results survive other choices. Figure~\ref{fig:forest} and Table~\ref{tab:robustness} repeat the main calculations on \RobCount{} versions of the data, including the main one.
-
-\paragraph{What holds.} In every version, organisational weaknesses are more frequent among large thefts than among the others. The odds ratio runs from \RobMinOdds{} to \RobMaxOdds{}. The interval excludes one everywhere except on custodial platforms taken alone. That exception is uninformative rather than contrary: only \CustodialTechnical{} of their incidents with a known loss are technical, which leaves almost nothing to compare.
+The results depend on the classification of incidents. The main calculations are therefore repeated on \RobCount{} versions of the data, including the main one. Some versions remove the largest thefts, while others change the labels or restrict the sample. Figure~\ref{fig:forest} presents the odds ratio of the first hypothesis for each version.
 
 \begin{figure}[H]
-\caption{Are organisational weaknesses over-represented among large thefts?}\label{fig:forest}
+\caption{Odds ratio of organisational weaknesses among large thefts, by version of the data}\label{fig:forest}
 \includegraphics[width=\linewidth]{robustness}
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} odds ratios at USD~\LargeThreshold{} with 95\% intervals.}
 \end{figure}
 
-\paragraph{What does not.} The ranking by total value is another matter. Two cases carry great weight, and both can be read in a second way.
+The figure shows that the odds ratio is above one in every version, with values from \RobMinOdds{} to \RobMaxOdds{}. The interval excludes one in all versions except that of custodial platforms alone. This exception does not contradict the main result. Only \CustodialTechnical{} incidents with a known loss on these platforms are technical, so the comparison lacks precision. The difference in profile between large and small thefts is therefore robust.
 
-\begin{itemize}
-\item \textbf{LuBian} was a Bitcoin mining pool. The theft is the largest in the file and was only made public years later. Investigators believe that its keys were produced with too little randomness, which made them possible to guess \citep{Abrams2025}. The rules call this a key management failure. It is also, quite literally, a flaw in the software that made the keys.
-\item \textbf{Bybit} is labelled as phishing of the people who sign. The FBI attributes the theft to North Korea \citep{FBI2025}. According to the company that supplied the signing software, the way in was the computer of one of \emph{its} developers \citep{Waldman2025}. That points to a supplier.
-\end{itemize}
-
-Read LuBian as a code failure, and access falls to \RobLubianCodeAccess{} of losses against \RobLubianCodeCode{} for code. Read Bybit as a supplier failure as well, and the two are level at \RobBothCasesAccess{}. These three checks were added after the main results were known, precisely because the results leaned on so few cases.
-
-The highest median is also sensitive. When ``Improper Access Control'' is read the other way, governance moves ahead of access.
+Table~\ref{tab:robustness} presents the same versions for the other results, namely the share of losses due to access and code failures and the category with the highest median.
 
 \begin{table}[H]
 \caption{Main results under other choices}\label{tab:robustness}
@@ -331,18 +294,34 @@ The highest median is also sensitive. When ``Improper Access Control'' is read t
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} ``Access'' and ``Code'' are shares of the value stolen. The odds ratio is the one of Table~\ref{tab:large}, at USD~\LargeThreshold{}. Thefts of unknown cause are left out of the medians. The cause of the Binance theft is the one first given by the company and was not confirmed when this paper was written.}
 \end{table}
 
-\paragraph{In short.} The profile of large thefts is robust. The exact share of losses due to each control is not, and should not be quoted without its interval.
+The table shows that the shares of total losses are much less stable. Two thefts explain most of this variation. The first is LuBian, a Bitcoin mining pool, which is the largest theft in the file and was made public only years later. Its keys are believed to have been generated with too little randomness, which made it possible to guess them \citep{Abrams2025}. The rules classify this case as a failure of key management, but it can also be considered a flaw in the software. The second is Bybit, which the source classifies as a phishing of the people who sign transactions. The FBI attributes this theft to North Korea \citep{FBI2025}. According to the company that supplied the signing software, the attackers had compromised the computer of one of its developers \citep{Waldman2025}, which suggests a failure of a supplier.
+
+If LuBian is classified as a code failure, the share of access failures decreases to \RobLubianCodeAccess{} and that of code failures increases to \RobLubianCodeCode{}. If Bybit is also classified as a supplier failure, both shares are equal to \RobBothCasesAccess{}. The three versions that concern these cases were added after the main results were known. The category with the highest median also changes when ``Improper Access Control'' is interpreted in the opposite way, since governance then exceeds access. The ranking of categories by total or median loss should therefore not be considered a robust result.
 
 \Needspace{9\baselineskip}
-\section{Implications for auditors and risk managers}
+\section{Discussion}\label{sec:discussion}
 
-\subsection{What European rules ask for}
+\subsection{Interpretation of the results}
 
-Since the controls that failed are mostly familiar, it is natural to ask whether existing rules already cover them. Table~\ref{tab:dora} compares them with two European regulations: DORA on digital operational resilience \citep{DORA2022} and MiCA on crypto-asset markets \citep{MiCA2023}.
+% [AUTHOR TO REVIEW]
+The results suggest that the severity of a theft is related to the scope of the control that failed. A stolen key gives access to everything that this key protects, whereas a coding error is often limited to one contract or one pool. This mechanism could explain why organisational weaknesses are more frequent among large thefts. The data are consistent with this interpretation but do not test it, because they do not indicate the amount that was exposed in each attack.
 
-[AUTHOR TO REVIEW] Two points stand out. First, the control most associated with large thefts, access, is one that the rules address directly. The difficulty may lie less in missing rules than in applying them. Second, scope matters. DORA applies to authorised crypto-asset service providers (Article 2(1)(f)), but MiCA leaves out services provided ``in a fully decentralised manner without any intermediary'' (recital 22). Many of the incidents in this paper occurred on DeFi protocols, some of which may fall outside both texts.
+% [AUTHOR TO REVIEW]
+The difference between the two types of platform can be explained in a similar way. A DeFi protocol publishes its code, which attackers can examine freely. A centralised platform exposes less code to the public, but it relies on employees and suppliers who can be deceived or compromised. This result is also consistent with that of \citet{Olushola2025}, who find that compromised wallets and keys are the most frequent type of repeated attack.
 
-This comparison is a reading of legal texts. It does not show that regulated firms lose less.
+\Needspace{6\baselineskip}
+\subsection{Practical implications}
+
+% [AUTHOR TO REVIEW]
+The results can help auditors and risk managers to set priorities, for example when a bank launches a tokenised product or entrusts assets to a crypto custodian. The first priority is the control of access. The institution should identify every person, machine and key that can move funds, and ensure that no single compromised computer is sufficient to do so. It should also verify that the people who approve a transaction can see its real content, and it should assess the suppliers involved between the decision and the signature.
+
+% [AUTHOR TO REVIEW]
+The second priority is the quality of the code and of its changes, because code failures are the most frequent. Limits on amounts, delays before execution and the ability to suspend operations can also reduce the effect of a false price or a hostile vote. This order gives more weight to severity than to frequency. A DeFi team that does not hold client funds could reasonably begin with the review of its code. These recommendations are a judgement informed by the data, since the study does not measure the effectiveness of controls.
+
+\Needspace{6\baselineskip}
+\subsection{Comparison with European rules}
+
+Most of the controls that failed are already known in the financial sector. It is therefore useful to examine whether existing rules cover them. Two European regulations are considered: DORA, on digital operational resilience \citep{DORA2022}, and MiCA, on crypto-asset markets \citep{MiCA2023}. Table~\ref{tab:dora} associates each control category with the main articles that concern it.
 
 \begin{table}[H]
 \caption{Failed controls and the articles that address them}\label{tab:dora}
@@ -367,72 +346,78 @@ External data (oracles) & None of the articles listed here mentions price feeds 
 \source{\textit{Source:} author's reading of Regulations (EU) 2022/2554 and (EU) 2023/1114. \textit{Note:} selected articles, not a full legal analysis. Technical standards were not reviewed.}
 \end{table}
 
+% [AUTHOR TO REVIEW]
+The table leads to two observations. First, access control, which is the category most associated with large thefts, is addressed directly by the rules. The difficulty may therefore lie in the application of the rules more than in their absence. Second, the scope of the rules is limited. DORA applies to authorised crypto-asset service providers (Article 2(1)(f)), whereas MiCA excludes services provided ``in a fully decentralised manner without any intermediary'' (recital 22). Many incidents in the sample concern DeFi protocols, some of which may fall outside both regulations. This comparison is based on a reading of the legal texts and does not show that regulated firms lose less.
+
 \Needspace{6\baselineskip}
-\subsection{Where to start}
+\subsection{Limitations}
 
-[AUTHOR TO REVIEW] Suppose a bank is about to launch a tokenised product, or to entrust assets to a crypto custodian. Time is limited, and not everything can be tested first. The results suggest an order. The box below is a judgement informed by the data, not a result.
+% [AUTHOR TO REVIEW]
+The first limitation concerns the labels. Incidents were classified by rules applied to a single source, and no second person checked them. The initial plan included a double annotation, which was abandoned because the paper has a single author. There is therefore no measure of agreement and no error rate. The robustness checks show how the results change with other rules, but they do not show which rule is correct.
 
-[AUTHOR TO REVIEW] The order follows potential severity, then frequency. A DeFi team without custody of client funds would have good reasons to begin with the fourth question, since code failures dominate there.
+% [AUTHOR TO REVIEW]
+The second limitation concerns the data. The list contains only thefts that became public, and the comparison is biased if some types of platform disclose their losses less often than others. Amounts are valued at the time of the theft in a volatile market, and they were not systematically compared with another source. In addition, the amount held by each platform is unknown. Access failures may appear expensive partly because they affect richer targets, and controlling for the type of platform only reduces this problem.
 
-\begin{tcolorbox}[colback=ink!4,colframe=ink,boxrule=0.6pt,arc=2pt,title={\bfseries Five questions to ask before launch},fonttitle=\normalsize]
-\setstretch{1}
-\begin{enumerate}
-\item \textbf{Who can move the money, alone?} List every person, machine and key. One compromised laptop should never be enough.
-\item \textbf{What does the signer really see?} An approval is worth little if the screen can show one transaction while the key signs another.
-\item \textbf{Which suppliers stand between the decision and the signature?} Test them as if they were your own systems.
-\item \textbf{Who has reviewed the code, and what changed since?} Code failures are the most frequent incident, even when they cost less.
-\item \textbf{What happens if a price is wrong or a vote is bought?} Set limits, delays, and a way to stop.
-\end{enumerate}
-\end{tcolorbox}
+% [AUTHOR TO REVIEW]
+The third limitation concerns the design of the study. The hypotheses were written before losses were computed by category, but the author already knew the names and amounts of the largest cases. Moreover, the data describe controls that failed and contain no information on attacks that were prevented. They cannot show which controls are the most effective.
 
 \Needspace{9\baselineskip}
-\section{Limitations}
+\section{Conclusion}\label{sec:conclusion}
 
-[AUTHOR TO REVIEW] \textbf{Labels.} Each incident was labelled by rules applied to one source. No second person checked them, so there is no measure of agreement and no error rate. The study plan first included a double annotation, which was dropped because the paper has a single author. Robustness checks show how much the results move under other rules. They do not show which rule is right. The cases of LuBian and Bybit suggest that the source labels can hide the way in.
+This paper examined which control failures lie behind the largest crypto thefts, using \Incidents{} incidents recorded between \FirstYear{} and \LastYear{}. The results show that large and small thefts have different profiles. Code failures are the most frequent, but organisational weaknesses represent \OrgLargeFifty{} of thefts above USD~\LargeThreshold{}, against \OrgOtherFifty{} of the others. This difference has the same direction in every version of the data and remains when the type of platform is held constant.
 
-[AUTHOR TO REVIEW] \textbf{Coverage.} The list relies on thefts becoming public. LuBian itself remained unnoticed for years. Quiet thefts, and those settled in private, are missing. If large exchanges hide more than small protocols do, or the reverse, the comparison is biased.
+% [AUTHOR TO REVIEW]
+The answers to the two related questions are more nuanced. Centralised platforms fail mainly on access, whereas other targets, mostly in DeFi, fail mainly on code. European rules address most of the controls that failed, but some DeFi protocols may remain outside their scope. Finally, the exact share of each category in total losses is uncertain. Access failures represent \AccessLoss{} of the value stolen in the main results, but only \RobBothCasesAccess{} if two thefts are classified differently.
 
-[AUTHOR TO REVIEW] \textbf{Amounts.} Losses are valued at the time of the theft, in a market whose prices move quickly. They come from a single source and were not systematically compared with a second one.
+% [AUTHOR TO REVIEW]
+The practical conclusion is that the security of crypto platforms cannot be limited to the review of their code. The management of keys, people and suppliers, which is a traditional subject of internal control, deserves at least the same attention when large amounts are at stake.
 
-[AUTHOR TO REVIEW] \textbf{Exposure.} The data do not say how much each platform held. An access failure may look costly partly because it strikes richer targets. Controlling for the type of platform reduces this problem without removing it.
+Two extensions would be useful. The first would compare these thefts with payment fraud in traditional banks, where attackers also try to have a false order accepted as genuine. The second would follow the funds after the theft, a subject on which \citet{Owen2026} offer a starting point.
 
-[AUTHOR TO REVIEW] \textbf{Prior knowledge.} The hypotheses were written before losses were computed by category, but not in ignorance. The author had seen the names and amounts of the largest cases, and some of them are famous.
-
-[AUTHOR TO REVIEW] \textbf{Only failures are visible.} The data record controls that gave way. They are silent on attacks that were stopped. They cannot say which control works best.
-
-\Needspace{9\baselineskip}
-\section{Conclusion}
-
-So, stolen keys or broken code? Both, but not in the same place. Broken code is the everyday theft. Stolen keys, deceived employees and misused rights are more present among the thefts that make headlines, and the direction is the same in every version of the data tested here.
-
-How much more they cost in total is less certain. In the main results, access failures represent \AccessLoss{} of the value stolen. Change the label of two incidents and code draws level. With losses this concentrated, a precise ranking would promise more than the data can give.
-
-[AUTHOR TO REVIEW] The practical lesson is modest and, in a sense, reassuring. The controls behind many of the largest thefts are not new or mysterious. Knowing who can move the money, checking what they sign, and watching the suppliers in between are old questions in finance. Crypto did not abolish them. It made the answers more expensive to get wrong.
-
-Two extensions would help. One is to compare these thefts with fraudulent payments in traditional banks, where attackers also try to have a false order accepted as a true one. The other is to follow the money after the theft, a subject on which \citet{Owen2026} offer a starting point.
-
+\Needspace{4\baselineskip}
 \section*{Declarations}
 \addcontentsline{toc}{section}{Declarations}
 \begin{singlespace}\small
-\textbf{Funding.} [AUTHOR TO REVIEW] This research received no funding.
+% [AUTHOR TO REVIEW]
+\textbf{Funding.} This research received no funding.
 
-\textbf{Competing interests.} [AUTHOR TO REVIEW] The author declares no competing interests.
+% [AUTHOR TO REVIEW]
+\textbf{Competing interests.} The author declares no competing interests.
 
-\textbf{Data and code availability.} [AUTHOR TO REVIEW] The source file is not redistributed, because its licence is unclear. The code, the rules, the hypotheses and the list of changes will be shared in a public repository once the data provider has given its agreement. Every figure and table is produced by that code.
+% [AUTHOR TO REVIEW]
+\textbf{Data and code availability.} The source file is not redistributed, because its licence is unclear. The code, the rules, the hypotheses and the list of changes will be shared in a public repository once the data provider has given its agreement. Every figure and table is produced by that code.
 
-\textbf{Use of AI.} [AUTHOR TO REVIEW] See the statement below the abstract. No AI tool is an author of this paper. The classification uses fixed rules and no AI-generated label.
-\end{singlespace}
+% [AUTHOR TO REVIEW]
+\textbf{Use of AI.} See the statement below the abstract. No AI tool is an author of this paper. The classification uses fixed rules and no AI-generated label.
 
-\begin{singlespace}
-\footnotesize\setlength{\bibsep}{2pt}\interlinepenalty=10000
+{\footnotesize\setlength{\bibsep}{0.5pt}\interlinepenalty=10000
 \bibliographystyle{plainnat}
-\bibliography{references}
-\end{singlespace}
+\bibliography{references}\par}
+
+\appendix
+\normalsize
+\vspace{-6pt}
+\section{Correspondence with Basel event types}\label{app:basel}
+
+Event types come from Annex 9 of \citet{Basel2006}. The column ``Fit'' is the author's judgement.
+
+{\footnotesize\setlength{\tabcolsep}{3.4pt}\setlength{\LTleft}{0pt}
+\begin{longtable}{@{}L{2.5cm}L{2.5cm}L{2.1cm}L{1.1cm}L{6.8cm}@{}}
+\caption{Control categories and Basel loss event types}\label{tab:basel}\\
+\toprule
+Category & Level 1 & Level 2 & Fit & Comment \\
+\midrule
+\endfirsthead
+\toprule
+Category & Level 1 & Level 2 & Fit & Comment \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\csname @@input\endcsname generated/table_basel.tex 
+\end{longtable}}
 
 \clearpage
-\appendix
-\begin{singlespace}
-\Needspace{9\baselineskip}
 \section{Classification rules}\label{app:rules}
 
 The rules are read from top to bottom and the first match applies. ``Alternative'' is the category used in the robustness checks. Custodial platforms are centralised exchanges, payment firms, card issuers and gambling platforms.
@@ -453,29 +438,10 @@ Rule & Source label & Category & Type & Confid. & Alternative \\
 \csname @@input\endcsname generated/table_rules.tex 
 \end{longtable}}
 
-\Needspace{9\baselineskip}
-\section{Correspondence with Basel event types}\label{app:basel}
-
-Event types come from Annex 9 of \citet{Basel2006}. The column ``Fit'' is the author's judgement.
-
-{\footnotesize\setlength{\tabcolsep}{3.4pt}\setlength{\LTleft}{0pt}
-\begin{longtable}{@{}L{2.6cm}L{2.5cm}L{2.4cm}L{1.1cm}L{6.4cm}@{}}
-\caption{Control categories and Basel loss event types}\label{tab:basel}\\
-\toprule
-Category & Level 1 & Level 2 & Fit & Comment \\
-\midrule
-\endfirsthead
-\toprule
-Category & Level 1 & Level 2 & Fit & Comment \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\csname @@input\endcsname generated/table_basel.tex 
-\end{longtable}}
-
-\Needspace{9\baselineskip}
+\clearpage
 \section{Additional tests}\label{app:tests}
+
+Table~\ref{tab:pairwise} presents the comparison of each pair of categories. Table~\ref{tab:regression} presents the complete results of the regression.
 
 \begin{table}[H]
 \caption{Pairwise comparisons of losses}\label{tab:pairwise}
@@ -487,12 +453,6 @@ Category & Level 1 & Level 2 & Fit & Comment \\
 \caption{Regression of the logarithm of losses}\label{tab:regression}
 \footnotesize\input{generated/table_regression}
 \source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} \IncidentsKnown{} incidents. References: code validation, DeFi protocols, year 2021. HC3 standard errors. ``Ratio'' compares typical losses with the reference, with 95\% intervals.}
-\end{table}
-
-\begin{table}[H]
-\caption{Incidents and losses by year}\label{tab:years}
-\footnotesize\input{generated/table_years}
-\source{\textit{Source:} DefiLlama Hacks, author's calculations. \textit{Note:} the last year is incomplete. ``Organisational'' is the share of incidents with a clear type of weakness.}
 \end{table}
 \end{singlespace}
 \end{document}
