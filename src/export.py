@@ -208,9 +208,6 @@ def tables(results, mapping):
                      f"{r['std_error']:.2f}", f"{r['ratio']:.2f} [{r['ratio_low']:.2f}, {r['ratio_high']:.2f}]",
                      f"${p_value(r['p'])}$"])
     out["regression"] = tabular(["Term", "Coefficient", "Std. error", "Ratio of losses", "$p$"], rows, "lrrrr")
-    out["years"] = tabular(["Year", "Incidents", "Loss (USD m)", "Median (USD m)", "Organisational"], [
-        [int(r["year"]), integer(r["incidents"]), millions(r["total"]), millions(r["median"], 2),
-         pct(r["organisational_share"])] for _, r in results["by_year"].iterrows()], "lrrrr")
     return out
 
 

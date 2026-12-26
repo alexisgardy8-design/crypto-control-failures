@@ -5,7 +5,7 @@
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{setspace,graphicx,xcolor,float,needspace}
 \usepackage[protrusion=false]{microtype}
-\usepackage{booktabs,array,longtable,threeparttable}
+\usepackage{booktabs,array,longtable}
 \usepackage[font=small,labelfont=bf,skip=5pt,justification=raggedright,singlelinecheck=false,position=top]{caption}
 \usepackage{enumitem,titlesec}
 \usepackage[authoryear,round]{natbib}
@@ -62,7 +62,6 @@ ESILV, Paris \quad \href{mailto:alexis.gardy@edu.devinci.fr}{alexis.gardy@edu.de
 
 \textbf{JEL codes:} G23, G32, K24, K42
 
-% [AUTHOR TO REVIEW]
 \textbf{Use of AI.} The author used Claude (Anthropic), through Claude Code, to write the analysis code, search for and check references, draft the text, and format the paper. The author chose the topic, set the requirements, and approved the study plan and the treatment of the data. The author reviewed the output and takes full responsibility for the content.
 \end{singlespace}
 \vspace{4pt}
@@ -131,7 +130,6 @@ Figure~\ref{fig:years} presents the number of incidents recorded each year. Each
 
 The figure shows a strong increase in the number of recorded incidents. The source contains \LastYearIncidents{} incidents for \LastYear{}, although the year is incomplete, against \PriorYearIncidents{} for \PriorYear{}. Over the same period, the median loss decreased from USD~\PriorYearMedian{} million to USD~\LastYearMedian{} million.
 
-% [AUTHOR TO REVIEW]
 This increase should be interpreted with caution. It may reflect a larger number of small thefts, a better recording of incidents, or both. The data do not separate these explanations. For this reason, the paper does not conclude that crypto platforms are becoming more or less safe. It also gives no probability of being attacked, because the number of platforms exposed to the risk is unknown.
 
 \Needspace{6\baselineskip}
@@ -303,19 +301,15 @@ If LuBian is classified as a code failure, the share of access failures decrease
 
 \subsection{Interpretation of the results}
 
-% [AUTHOR TO REVIEW]
 The results suggest that the severity of a theft is related to the scope of the control that failed. A stolen key gives access to everything that this key protects, whereas a coding error is often limited to one contract or one pool. This mechanism could explain why organisational weaknesses are more frequent among large thefts. The data are consistent with this interpretation but do not test it, because they do not indicate the amount that was exposed in each attack.
 
-% [AUTHOR TO REVIEW]
 The difference between the two types of platform can be explained in a similar way. A DeFi protocol publishes its code, which attackers can examine freely. A centralised platform exposes less code to the public, but it relies on employees and suppliers who can be deceived or compromised. This result is also consistent with that of \citet{Olushola2025}, who find that compromised wallets and keys are the most frequent type of repeated attack.
 
 \Needspace{6\baselineskip}
 \subsection{Practical implications}
 
-% [AUTHOR TO REVIEW]
 The results can help auditors and risk managers to set priorities, for example when a bank launches a tokenised product or entrusts assets to a crypto custodian. The first priority is the control of access. The institution should identify every person, machine and key that can move funds, and ensure that no single compromised computer is sufficient to do so. It should also verify that the people who approve a transaction can see its real content, and it should assess the suppliers involved between the decision and the signature.
 
-% [AUTHOR TO REVIEW]
 The second priority is the quality of the code and of its changes, because code failures are the most frequent. Limits on amounts, delays before execution and the ability to suspend operations can also reduce the effect of a false price or a hostile vote. This order gives more weight to severity than to frequency. A DeFi team that does not hold client funds could reasonably begin with the review of its code. These recommendations are a judgement informed by the data, since the study does not measure the effectiveness of controls.
 
 \Needspace{6\baselineskip}
@@ -346,19 +340,15 @@ External data (oracles) & None of the articles listed here mentions price feeds 
 \source{\textit{Source:} author's reading of Regulations (EU) 2022/2554 and (EU) 2023/1114. \textit{Note:} selected articles, not a full legal analysis. Technical standards were not reviewed.}
 \end{table}
 
-% [AUTHOR TO REVIEW]
 The table leads to two observations. First, access control, which is the category most associated with large thefts, is addressed directly by the rules. The difficulty may therefore lie in the application of the rules more than in their absence. Second, the scope of the rules is limited. DORA applies to authorised crypto-asset service providers (Article 2(1)(f)), whereas MiCA excludes services provided ``in a fully decentralised manner without any intermediary'' (recital 22). Many incidents in the sample concern DeFi protocols, some of which may fall outside both regulations. This comparison is based on a reading of the legal texts and does not show that regulated firms lose less.
 
 \Needspace{6\baselineskip}
 \subsection{Limitations}
 
-% [AUTHOR TO REVIEW]
 The first limitation concerns the labels. Incidents were classified by rules applied to a single source, and no second person checked them. The initial plan included a double annotation, which was abandoned because the paper has a single author. There is therefore no measure of agreement and no error rate. The robustness checks show how the results change with other rules, but they do not show which rule is correct.
 
-% [AUTHOR TO REVIEW]
 The second limitation concerns the data. The list contains only thefts that became public, and the comparison is biased if some types of platform disclose their losses less often than others. Amounts are valued at the time of the theft in a volatile market, and they were not systematically compared with another source. In addition, the amount held by each platform is unknown. Access failures may appear expensive partly because they affect richer targets, and controlling for the type of platform only reduces this problem.
 
-% [AUTHOR TO REVIEW]
 The third limitation concerns the design of the study. The hypotheses were written before losses were computed by category, but the author already knew the names and amounts of the largest cases. Moreover, the data describe controls that failed and contain no information on attacks that were prevented. They cannot show which controls are the most effective.
 
 \Needspace{9\baselineskip}
@@ -366,10 +356,8 @@ The third limitation concerns the design of the study. The hypotheses were writt
 
 This paper examined which control failures lie behind the largest crypto thefts, using \Incidents{} incidents recorded between \FirstYear{} and \LastYear{}. The results show that large and small thefts have different profiles. Code failures are the most frequent, but organisational weaknesses represent \OrgLargeFifty{} of thefts above USD~\LargeThreshold{}, against \OrgOtherFifty{} of the others. This difference has the same direction in every version of the data and remains when the type of platform is held constant.
 
-% [AUTHOR TO REVIEW]
 The answers to the two related questions are more nuanced. Centralised platforms fail mainly on access, whereas other targets, mostly in DeFi, fail mainly on code. European rules address most of the controls that failed, but some DeFi protocols may remain outside their scope. Finally, the exact share of each category in total losses is uncertain. Access failures represent \AccessLoss{} of the value stolen in the main results, but only \RobBothCasesAccess{} if two thefts are classified differently.
 
-% [AUTHOR TO REVIEW]
 The practical conclusion is that the security of crypto platforms cannot be limited to the review of their code. The management of keys, people and suppliers, which is a traditional subject of internal control, deserves at least the same attention when large amounts are at stake.
 
 Two extensions would be useful. The first would compare these thefts with payment fraud in traditional banks, where attackers also try to have a false order accepted as genuine. The second would follow the funds after the theft, a subject on which \citet{Owen2026} offer a starting point.
@@ -378,16 +366,12 @@ Two extensions would be useful. The first would compare these thefts with paymen
 \section*{Declarations}
 \addcontentsline{toc}{section}{Declarations}
 \begin{singlespace}\small
-% [AUTHOR TO REVIEW]
 \textbf{Funding.} This research received no funding.
 
-% [AUTHOR TO REVIEW]
 \textbf{Competing interests.} The author declares no competing interests.
 
-% [AUTHOR TO REVIEW]
 \textbf{Data and code availability.} The source file is not redistributed, because its licence is unclear. The code, the rules, the hypotheses and the list of changes will be shared in a public repository once the data provider has given its agreement. Every figure and table is produced by that code.
 
-% [AUTHOR TO REVIEW]
 \textbf{Use of AI.} See the statement below the abstract. No AI tool is an author of this paper. The classification uses fixed rules and no AI-generated label.
 
 {\footnotesize\setlength{\bibsep}{0.5pt}\interlinepenalty=10000
