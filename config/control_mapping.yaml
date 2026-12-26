@@ -1,0 +1,192 @@
+# From the source labels to the control that failed.
+# Rules are read from top to bottom. The first rule that matches is used.
+# `weakness` is technical, organisational or unclear (see docs/hypotheses.md).
+# `alternative` is the category used in the robustness checks.
+
+categories:
+  access_key_management:
+    label: Access and key management
+    basel_level_1: External fraud
+    basel_level_2: Systems Security
+    fit: partial
+    note: Basel describes the event (hacking damage, theft of information), not the control that let it happen. If an insider took the key, the event is Internal fraud.
+  code_change_management:
+    label: Code validation and change management
+    basel_level_1: External fraud
+    basel_level_2: Systems Security
+    fit: partial
+    note: The theft is an external event, but the cause is a product defect. Product Flaws (Clients, Products and Business Practices) is a possible second reading.
+  external_data:
+    label: External data (oracles)
+    basel_level_1: Clients, Products and Business Practices
+    basel_level_2: Improper Business or Market Practices
+    fit: poor
+    note: Basel lists market manipulation as an act of the firm itself. Here a third party manipulates the price, so External fraud is a possible second reading.
+  third_party_bridge:
+    label: Third parties and bridges
+    basel_level_1: Execution, Delivery and Process Management
+    basel_level_2: Vendors and Suppliers
+    fit: poor
+    note: Basel covers outsourcing and vendor disputes, not a theft made through a supplier. External fraud is a possible second reading.
+  governance:
+    label: Governance
+    basel_level_1: External fraud
+    basel_level_2: Theft and Fraud
+    fit: poor
+    note: Basel has no event type for the capture of a collective vote. The attacker may follow the formal rules of the protocol.
+  internal_fraud:
+    label: Internal fraud
+    basel_level_1: Internal fraud
+    basel_level_2: Theft and Fraud
+    fit: good
+    note: Misappropriation of assets by an internal party. The insider is often presumed rather than proven.
+  unknown:
+    label: Unknown
+    basel_level_1: null
+    basel_level_2: null
+    fit: none
+    note: The source does not give enough information.
+
+# Targets that hold client funds in accounts they control themselves.
+custodial_targets: [CEX, Payments, Crypto Card, Gambling Platform]
+
+rules:
+  - id: R01
+    when: {technique: [Unknown, Unspecified]}
+    category: unknown
+    weakness: unclear
+    confidence: high
+    alternative: code_change_management
+    reason: The technique is not recorded. The classification alone may be a default label.
+
+  - id: R02
+    when: {classification: [Rugpull]}
+    category: internal_fraud
+    weakness: organisational
+    confidence: medium
+    reason: The team or an insider takes the funds.
+
+  - id: R03
+    when: {classification: [Governance]}
+    category: governance
+    weakness: organisational
+    confidence: high
+    reason: Voting or proposal rights are used to take the funds.
+
+  - id: R04
+    when: {classification: [Key Compromise]}
+    category: access_key_management
+    weakness: organisational
+    confidence: high
+    reason: A key is stolen, guessed or badly generated.
+
+  - id: R05
+    when: {classification: [Social Engineering]}
+    category: access_key_management
+    weakness: organisational
+    confidence: medium
+    reason: A person is deceived into giving access or signing.
+
+  - id: R06
+    when:
+      classification: [Frontend & Infrastructure]
+      technique: [Key Leaked via Infrastructure, API Key Compromised, Key Stored Publicly, Session Key Compromised, Database Breach]
+    category: access_key_management
+    weakness: organisational
+    confidence: medium
+    reason: A secret is exposed by the systems that store it.
+
+  - id: R07
+    when:
+      classification: [Frontend & Infrastructure]
+      technique: [DNS Hijack, CDN Compromise, Supply Chain Attack]
+    category: third_party_bridge
+    weakness: organisational
+    confidence: medium
+    alternative: access_key_management
+    reason: The attack goes through a service or software supplier.
+
+  - id: R08
+    when:
+      classification: [Frontend & Infrastructure]
+      technique: [Frontend Compromise]
+    category: code_change_management
+    weakness: organisational
+    confidence: low
+    alternative: access_key_management
+    reason: The website is changed without authorisation. The way in is not recorded.
+
+  - id: R09
+    when:
+      classification: [Access Control]
+      technique: [Improper Access Control]
+      target_type: custodial
+    category: access_key_management
+    weakness: organisational
+    confidence: low
+    alternative: code_change_management
+    reason: On a platform that holds client funds, the label is read as a failure of user or staff access.
+
+  - id: R10
+    when:
+      classification: [Access Control]
+      technique: [Improper Access Control]
+    category: code_change_management
+    weakness: technical
+    confidence: low
+    alternative: access_key_management
+    reason: On a smart contract, the label is read as a permission check missing from the code.
+
+  - id: R11
+    when: {classification: [Access Control]}
+    category: code_change_management
+    weakness: technical
+    confidence: medium
+    reason: The code lets anyone call a restricted function or take control of the contract.
+
+  - id: R12
+    when: {classification: [Oracle Manipulation]}
+    category: external_data
+    weakness: technical
+    confidence: high
+    reason: The price used by the protocol is wrong, late or manipulated.
+
+  - id: R13
+    when:
+      classification: [Market Manipulation]
+      technique: [Risk Parameter Abuse, Stale Price Arbitrage, Funding Rate Arbitrage]
+    category: external_data
+    weakness: technical
+    confidence: low
+    alternative: code_change_management
+    reason: The attacker moves a market that the protocol relies on. Poor parameters are a second possible cause.
+
+  - id: R14
+    when: {classification: [Market Manipulation]}
+    category: code_change_management
+    weakness: technical
+    confidence: low
+    alternative: external_data
+    reason: A trading program is exploited.
+
+  - id: R15
+    when: {classification: [Bridge & Cross-Chain]}
+    category: third_party_bridge
+    weakness: technical
+    confidence: high
+    alternative: code_change_management
+    reason: The check of a message or proof from another chain fails. Bridges robbed for another reason follow the rule for that reason.
+
+  - id: R16
+    when: {classification: [Input Validation, Reentrancy, Protocol Logic, Token & Share Accounting]}
+    category: code_change_management
+    weakness: technical
+    confidence: high
+    reason: The contract does what its code says, but the code is wrong.
+
+  - id: R99
+    when: {}
+    category: unknown
+    weakness: unclear
+    confidence: low
+    reason: No other rule matches.

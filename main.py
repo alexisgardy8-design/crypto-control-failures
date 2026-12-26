@@ -3,6 +3,7 @@
 import sys
 
 from src import clean, human_files
+from src.classify import classify, load_mapping, rule_counts
 from src.load import SourceError, load_raw, load_settings, resolve
 
 
@@ -31,14 +32,25 @@ def prepare(settings):
     human_files.write_once(resolve(settings, "manual_checks"), checks.assign(**dict.fromkeys(blank, "")))
 
     kept = kept[kept["date_valid"]].reset_index(drop=True)
-    kept.to_csv(resolve(settings, "clean"), index=False, lineterminator="\n")
     print(f"Cleaning: {len(raw)} rows read, {len(kept)} kept, {int(kept['amount'].notna().sum())} with an amount.")
     return kept
 
 
+def apply_rules(settings, incidents):
+    mapping = load_mapping(resolve(settings, "control_mapping"))
+    classified = classify(incidents, mapping)
+    classified.to_csv(resolve(settings, "clean"), index=False, lineterminator="\n")
+    counts = rule_counts(classified, mapping)
+    counts.to_csv(resolve(settings, "rule_counts"), index=False, lineterminator="\n")
+    unmatched = counts.loc[counts["rule_id"] == "R99", "incidents"].sum()
+    print(f"Classification: {len(classified)} incidents, {unmatched} matched by no specific rule.")
+    return classified
+
+
 def main():
     settings = load_settings()
-    prepare(settings)
+    incidents = prepare(settings)
+    apply_rules(settings, incidents)
 
 
 if __name__ == "__main__":
