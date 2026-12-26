@@ -14,7 +14,9 @@ PAPER = ROOT / "paper"
 GENERATED = PAPER / "generated"
 MAIN = (PAPER / "main.tex").read_text(encoding="utf-8")
 ABSTRACT = (PAPER / "abstract.tex").read_text(encoding="utf-8")
-BODY = MAIN[MAIN.index(r"\section{Introduction}"):]
+LAYOUT = (r"\\Needspace\{\d+\\baselineskip\}|\\setstretch\{1\}|\\interlinepenalty=\d+"
+          r"|\\setlength\{\\LT\w+\}\{\d+pt\}|\\csname @@input\\endcsname \S+")  # spacing, not results
+BODY = re.sub(LAYOUT, "", MAIN[MAIN.index(r"\section{Introduction}"):])
 SETTINGS = load_settings()
 RESULTS = {p.stem: pd.read_csv(p) for p in GENERATED.glob("*.csv")}
 VALUES = export.numbers(
@@ -35,7 +37,8 @@ def test_numbers_and_tables_match_the_result_files():
 
 
 def test_every_input_and_figure_exists():
-    for name in re.findall(r"\\input\{(.*?)\}", MAIN):
+    for name in re.findall(r"\\input\{(.*?)\}|@@input\\endcsname (\S+)\.tex", MAIN):
+        name = "".join(name)
         assert (PAPER / f"{name}.tex").exists()
     for name in re.findall(r"\\includegraphics\[.*?\]\{(.*?)\}", MAIN):
         assert (PAPER / "figures" / f"{name}.pdf").exists()

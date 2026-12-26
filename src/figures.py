@@ -53,7 +53,7 @@ def shares(table, labels, path):
 def medians(table, labels, path):
     table = table.sort_values("median")
     y = np.arange(len(table))
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.9))
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.6))
     ax.hlines(y, table["median_low"], table["median_high"], color=DARK, linewidth=2)
     ax.plot(table["median"], y, "o", color=DARK, markersize=7, markeredgecolor="white")
     for position, value, high in zip(y, table["median"], table["median_high"]):
@@ -69,7 +69,7 @@ def medians(table, labels, path):
 
 
 def lorenz(amounts, amounts_without, path):
-    fig, ax = plt.subplots(figsize=(4.3, 3.7))
+    fig, ax = plt.subplots(figsize=(4.6, 2.6))
     for values, style, colour, name in ((amounts, "-", DARK, "All incidents"),
                                         (amounts_without, "--", GREY, "Without LuBian")):
         ordered = np.sort(values)
@@ -87,7 +87,7 @@ def lorenz(amounts, amounts_without, path):
 
 
 def tail(known, table, path):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 2.9), gridspec_kw={"width_ratios": [1.25, 1]})
+    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 2.55), gridspec_kw={"width_ratios": [1.25, 1]})
     for weakness, style, colour, name in (("organisational", "-", DARK, "People, keys, decisions"),
                                           ("technical", "--", "#c77f00", "Code, data, bridges")):
         values = np.sort(known.loc[known["rule_weakness"] == weakness, "amount"].to_numpy())
@@ -117,7 +117,7 @@ def tail(known, table, path):
 
 def forest(table, path):
     table = table.iloc[::-1].reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(WIDTH, 4.3))
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.7))
     main = table["scenario"] == "Main result"
     for i, row in table.iterrows():
         colour = DARK if main[i] else GREY
@@ -140,7 +140,7 @@ def forest(table, path):
 def years(df, path):
     counts = df.groupby(["year", "rule_weakness"]).size().unstack(fill_value=0)
     counts = counts.reindex(range(counts.index.min(), counts.index.max() + 1), fill_value=0)
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.9))
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.6))
     base = np.zeros(len(counts))
     for weakness, colour, hatch, name in (("organisational", DARK, None, "People, keys, decisions"),
                                           ("technical", LIGHT, None, "Code, data, bridges"),

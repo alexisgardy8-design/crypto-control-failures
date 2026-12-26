@@ -16,6 +16,11 @@ CATEGORY_KEYS = {
     "access_key_management": "Access", "code_change_management": "Code", "external_data": "Data",
     "third_party_bridge": "Third", "governance": "Gov", "internal_fraud": "Fraud", "unknown": "Unknown",
 }
+SHORT_LABELS = {
+    "access_key_management": "Access and keys", "code_change_management": "Code and changes",
+    "external_data": "External data", "third_party_bridge": "Third parties, bridges",
+    "governance": "Governance", "internal_fraud": "Internal fraud",
+}
 THRESHOLD_KEYS = {20: "Twenty", 50: "Fifty", 100: "Hundred"}
 
 
@@ -146,12 +151,12 @@ def write_numbers(values, path):
 
 
 def tabular(header, rows, columns, midrules=()):
-    lines = [f"\\begin{{tabular}}{{@{{}}{columns}@{{}}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
+    lines = [f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}{columns}@{{}}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
     for i, row in enumerate(rows):
         if i in midrules:
             lines.append("\\midrule")
         lines.append(" & ".join(map(str, row)) + " \\\\")
-    return "\n".join(lines + ["\\bottomrule", "\\end{tabular}"]) + "\n"
+    return "\n".join(lines + ["\\bottomrule", "\\end{tabular*}"]) + "\n"
 
 
 def tables(results, mapping):
@@ -178,7 +183,7 @@ def tables(results, mapping):
     out["robustness"] = tabular(
         ["Version of the data", "Access", "Code", "Highest median", "Odds ratio"],
         [[escape(r["scenario"]), pct(r["access_total_share"]), pct(r["code_total_share"]),
-          label[r["top_median_category"]], cell(r)] for _, r in results["robustness"].iterrows()], "lrrlr", (1,))
+          SHORT_LABELS[r["top_median_category"]], cell(r)] for _, r in results["robustness"].iterrows()], "lrrlr", (1,))
     rows = []
     for rule in mapping["rules"]:
         when = "; ".join(escape("custodial platforms" if v == "custodial" else ", ".join(v))
@@ -191,7 +196,7 @@ def tables(results, mapping):
         + " \\\\[3pt]" for k, c in mapping["categories"].items() if c["basel_level_1"]) + "\n"
     out["pairwise"] = tabular(
         ["First control", "Second control", "Cliff's delta", "$p$ (Holm)"],
-        [[label[r["first"]], label[r["second"]], f"${r['cliffs_delta']:.2f}$", f"${p_value(r['p_holm'])}$"]
+        [[SHORT_LABELS[r["first"]], SHORT_LABELS[r["second"]], f"${r['cliffs_delta']:.2f}$", f"${p_value(r['p_holm'])}$"]
          for _, r in results["pairwise"].iterrows()], "llrr")
     names = {"rule_category": "Control", "target": "Target", "period": "Year"}
     rows = []
