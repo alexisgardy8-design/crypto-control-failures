@@ -43,7 +43,7 @@ def test_every_input_and_figure_exists():
 
 def test_no_number_is_typed_in_the_text():
     text = BODY + ABSTRACT
-    text = re.sub(r"\\(?:begin|end|label|ref|cite[tp]?|input|includegraphics|resizebox)(?:\[.*?\])?\{.*?\}(?:\{.*\})?",
+    text = re.sub(r"\\(?:begin|end|label|ref|url|cite[tp]?|input|includegraphics|resizebox)(?:\[.*?\])?\{.*?\}(?:\{.*\})?",
                   "", text)
     text = re.sub(r"\d(?:\.\d+)?(?:cm|pt)|\d\.\d+\\linewidth|!\d+", "", text)
     text = re.sub(r"Articles? \d+(?:\(\w+\))*(?: and \(\w\))?|recital \d+|Annex \d+|\(EU\) \d{4}/\d+", "", text)
@@ -113,3 +113,24 @@ def test_sentences_agree_with_the_results():
     interval = categories[["median_low", "median_high"]]
     assert interval.loc["access_key_management", "median_low"] > interval.loc["code_change_management", "median_high"]
     assert (RESULTS["tail"]["shape_low"] > 0).all()
+
+
+def test_readme_agrees_with_the_results():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    v = {name: value.replace("\\%", "%").replace("~", " ") for name, value in VALUES.items()}
+    for key, category in export.CATEGORY_KEYS.items():
+        if key != "unknown":
+            label = load_mapping(ROOT / "config" / "control_mapping.yaml")["categories"][key]["label"]
+            row = [v[category + part] for part in ("Incidents", "Loss", "Median")]
+            assert f"| {label} | {' | '.join(row)} |" in readme
+    for sentence in (
+            f"{v['Incidents']} thefts from crypto platforms, recorded between {v['FirstYear']} and {v['LastYear']}",
+            f"access and code failures both represent {v['RobBothCasesAccess']} of losses",
+            f"{v['RuleCount']} explicit rules", f"{v['RobCount']} versions of the data",
+            f"Above USD {v['LargeThreshold']}, {v['OrgLargeFifty']} of thefts",
+            f"against {v['OrgOtherFifty']} of the others",
+            f"odds ratio is {v['OddsFifty']} (95% interval: {v['OddsFiftyInterval']}), "
+            f"and {v['OddsFiftyAdj']} ({v['OddsFiftyAdjInterval']})",
+            f"represent {v['CustodialAccess']} of incidents", f"and {v['OtherAccess']} on the other targets",
+            f"largest 5% of thefts account for {v['TopFive']}"):
+        assert sentence in readme, sentence
