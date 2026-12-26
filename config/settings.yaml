@@ -1,0 +1,44 @@
+seed: 20261226
+
+paths:
+  raw: data/raw/hacks.csv
+  clean: data/processed/incidents.csv
+  control_mapping: config/control_mapping.yaml
+  exclusions: paper/generated/exclusions.csv
+  data_quality: paper/generated/data_quality.csv
+  rule_counts: paper/generated/rule_category_counts.csv
+  manual_checks: docs/manual_checks.csv
+  duplicate_candidates: docs/duplicate_candidates.csv
+  sample_frame: data/annotations/sample_frame.csv
+  annotator_1: data/annotations/annotator_1.csv
+  annotator_2: data/annotations/annotator_2.csv
+
+source:
+  # The pipeline stops if the file does not match this fingerprint.
+  sha256: 86dff988e9f51395a76d474a24e803aafbd7b2d149af499a0fef15d82e2e0014
+  # Only these columns are read. The file also holds columns written by a
+  # language model (cause, reasoning, confidence); they are never loaded.
+  columns: [date, name, classification, technique, amount, chain, bridgeHack, targetType, returnedFunds]
+
+cleaning:
+  first_plausible_date: 2009-01-03   # Bitcoin genesis block
+  duplicate_window_days: 10
+  duplicate_prefix_length: 5
+  manual_check_size: 50
+
+thresholds:
+  large_loss_usd: 50000000           # fixed in docs/hypotheses.md before any result
+  large_loss_sensitivity_usd: [20000000, 100000000]
+
+annotation:
+  sample_size: 150
+  min_per_stratum: 8
+
+# Incidents after the end of the source file. Used only in a robustness check.
+supplementary_incidents:
+  - name: Binance
+    date: 2026-10-29
+    amount: 6300000000
+    target_type: CEX
+    source: https://www.aljazeera.com/economy/2026/10/30/binance-says-2-54bn-in-crypto-funds-frozen-amid-potential-security-issue
+    note: Amount reported by Binance. Root cause not confirmed when this file was written.
