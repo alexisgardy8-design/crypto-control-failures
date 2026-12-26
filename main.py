@@ -2,9 +2,10 @@
 
 import sys
 
+import numpy as np
 import pandas as pd
 
-from src import annotate, clean, human_files
+from src import analyse, clean, human_files
 from src.classify import classify, load_mapping, rule_counts
 from src.load import SourceError, load_raw, load_settings, resolve
 
@@ -49,34 +50,46 @@ def apply_rules(settings, incidents):
     return classified
 
 
-def prepare_annotation(settings, incidents):
-    """Freeze the sample and create the two blank files. Return True once both are complete."""
-    frame_path = resolve(settings, "sample_frame")
-    seed = settings["seed"]
-    if not frame_path.exists():
-        options = settings["annotation"]
-        annotate.draw_sample(
-            incidents, settings["thresholds"]["large_loss_usd"], options["sample_size"],
-            options["min_per_stratum"], seed,
-        ).to_csv(frame_path, index=False, lineterminator="\n")
-    sample = pd.read_csv(frame_path)
+def analyse_losses(settings, incidents):
+    options, large = settings["analysis"], settings["thresholds"]["large_loss_usd"]
+    folder = resolve(settings, "results")
+    rng = np.random.default_rng(settings["seed"])
 
-    complete = True
-    for number in (1, 2):
-        path = resolve(settings, f"annotator_{number}")
-        human_files.write_once(path, annotate.blind_file(incidents, sample, seed + number))
-        done, total = annotate.progress(path)
-        print(f"Annotator {number}: {done} of {total} incidents annotated.")
-        complete = complete and done == total
-    return complete
+    def save(name, table):
+        table.to_csv(folder / f"{name}.csv", index=False, lineterminator="\n")
+
+    known = incidents[incidents["amount"].notna()]
+    save("by_category", analyse.by_category(incidents, options["bootstrap_draws"], rng))
+    overall, pairs = analyse.compare_categories(incidents)
+    save("kruskal", pd.DataFrame([overall]))
+    save("pairwise", pairs)
+    without = known.loc[known["name"] != "LuBian", "amount"]
+    save("concentration", pd.concat([
+        analyse.concentration(known["amount"]).assign(sample="All"),
+        analyse.concentration(without).assign(sample="Without LuBian")]))
+    save("tail", analyse.tail(known["amount"], options["tail_quantiles"], options["tail_minimum_excesses"],
+                              options["tail_bootstrap_draws"], rng))
+    thresholds = sorted([large, *settings["thresholds"]["large_loss_sensitivity_usd"]])
+    save("large_loss_odds", pd.DataFrame(
+        [{"threshold": t, "model": "crude", **analyse.large_loss_odds(incidents, t)} for t in thresholds]
+        + [{"threshold": t, "model": "within platform type", **analyse.odds_within_platform_type(incidents, t)}
+           for t in thresholds]))
+    save("access_by_platform", pd.DataFrame([
+        {"labels": "main", **analyse.access_by_platform(incidents)},
+        {"labels": "reversed", **analyse.access_by_platform(analyse.relabel(incidents, ["R09", "R10"]))}]))
+    table, fit = analyse.regression(incidents)
+    save("regression", table)
+    save("regression_fit", pd.DataFrame([fit]))
+    save("by_year", analyse.by_year(incidents))
+    save("robustness", analyse.robustness(incidents, settings["supplementary_incidents"], large))
+    print(f"Analysis: tables written to {settings['paths']['results']}.")
 
 
 def main():
     settings = load_settings()
     incidents = prepare(settings)
     incidents = apply_rules(settings, incidents)
-    if not prepare_annotation(settings, incidents):
-        print("Stopped: both annotation files must be complete. See docs/annotation_guide.md.")
+    analyse_losses(settings, incidents)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ Counts, period and totals are in `paper/generated/data_quality.csv` and `paper/g
 - Kaggle labels the dataset "CC0: Public Domain".
 - The data come from DefiLlama. Its [terms](https://defillama.com/terms), effective 24 June 2025 and read on 26 December 2026, limit use to personal, non-commercial purposes and do not allow the data to be republished without permission.
 - A third party may not be able to place DefiLlama's data in the public domain. The CC0 label is therefore not relied on.
-- Written permission is requested in `article/permission_email.md`. Until it is received, nothing derived from this file should be made public, including the row-level files in `docs/` and `data/annotations/`.
+- Written permission is requested in `article/permission_email.md`. Until it is received, nothing derived from this file should be made public, including the row-level files in `docs/`.
 
 ### How to obtain the file
 

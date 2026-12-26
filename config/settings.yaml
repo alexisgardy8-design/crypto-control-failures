@@ -9,9 +9,7 @@ paths:
   rule_counts: paper/generated/rule_category_counts.csv
   manual_checks: docs/manual_checks.csv
   duplicate_candidates: docs/duplicate_candidates.csv
-  sample_frame: data/annotations/sample_frame.csv
-  annotator_1: data/annotations/annotator_1.csv
-  annotator_2: data/annotations/annotator_2.csv
+  results: paper/generated
 
 source:
   # The pipeline stops if the file does not match this fingerprint.
@@ -30,9 +28,11 @@ thresholds:
   large_loss_usd: 50000000           # fixed in docs/hypotheses.md before any result
   large_loss_sensitivity_usd: [20000000, 100000000]
 
-annotation:
-  sample_size: 150
-  min_per_stratum: 8
+analysis:
+  bootstrap_draws: 5000
+  tail_bootstrap_draws: 1000
+  tail_quantiles: [0.80, 0.85, 0.90, 0.95]
+  tail_minimum_excesses: 50
 
 # Incidents after the end of the source file. Used only in a robustness check.
 supplementary_incidents:
@@ -40,5 +40,7 @@ supplementary_incidents:
     date: 2026-10-29
     amount: 6300000000
     target_type: CEX
+    category: access_key_management    # from Binance's first account: an engineer's compromised laptop
+    weakness: organisational
     source: https://www.aljazeera.com/economy/2026/10/30/binance-says-2-54bn-in-crypto-funds-frozen-amid-potential-security-issue
     note: Amount reported by Binance. Root cause not confirmed when this file was written.
